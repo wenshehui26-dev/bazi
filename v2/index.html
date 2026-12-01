@@ -204,8 +204,8 @@ textarea.in{resize:none;height:84px;line-height:1.6}
     <div class="cat-desc" id="catDesc"></div>
 
     <div class="card">
-      <div class="lbl">基本信息</div>
-      <div class="field"><div class="fl">姓名（可选）</div><input class="in" id="b-name" placeholder="请输入姓名"></div>
+      <div class="lbl" id="cardA-lbl">基本信息</div>
+      <div class="field"><div class="fl" id="nameA-lbl">姓名（可选）</div><input class="in" id="b-name" placeholder="请输入姓名"></div>
       <div class="field"><div class="fl">性别</div>
         <div class="seg">
           <div class="seg-btn on" id="g-male" onclick="setGender(1)">♂ 男命</div>
@@ -221,6 +221,33 @@ textarea.in{resize:none;height:84px;line-height:1.6}
       </div>
       <div class="field" style="margin-bottom:0"><div class="fl">时辰（可选）</div>
         <select class="in" id="b-hour">
+          <option value="">不确定</option>
+          <option value="0">子时 23-01</option><option value="2">丑时 01-03</option><option value="4">寅时 03-05</option>
+          <option value="6">卯时 05-07</option><option value="8">辰时 07-09</option><option value="10">巳时 09-11</option>
+          <option value="12">午时 11-13</option><option value="14">未时 13-15</option><option value="16">申时 15-17</option>
+          <option value="18">酉时 17-19</option><option value="20">戌时 19-21</option><option value="22">亥时 21-23</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card" id="card-b" style="display:none">
+      <div class="lbl">对方信息</div>
+      <div class="field"><div class="fl">对方姓名（可选）</div><input class="in" id="b2-name" placeholder="请输入对方姓名"></div>
+      <div class="field"><div class="fl">对方性别</div>
+        <div class="seg">
+          <div class="seg-btn" id="g2-male" onclick="setGender2(1)">♂ 男命</div>
+          <div class="seg-btn on" id="g2-female" onclick="setGender2(0)">♀ 女命</div>
+        </div>
+      </div>
+      <div class="field"><div class="fl">对方出生日期</div>
+        <div class="row3">
+          <input class="in" id="b2-year" type="number" placeholder="年" min="1900" max="2030">
+          <input class="in" id="b2-month" type="number" placeholder="月" min="1" max="12">
+          <input class="in" id="b2-day" type="number" placeholder="日" min="1" max="31">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0"><div class="fl">对方时辰（可选）</div>
+        <select class="in" id="b2-hour">
           <option value="">不确定</option>
           <option value="0">子时 23-01</option><option value="2">丑时 01-03</option><option value="4">寅时 03-05</option>
           <option value="6">卯时 05-07</option><option value="8">辰时 07-09</option><option value="10">巳时 09-11</option>
@@ -362,11 +389,13 @@ const $ = id => document.getElementById(id);
 const API = 'https://api.yizhige.top';
 const CLAUDE_PROXY = API + '/v1/messages';
 const QR_BASE = 'https://wenshehui26-dev.github.io/bazi/';
+// 注意：排盘 Key 与原站一致，写在前端可被看到。上线前建议改由 Worker 代为调用。
 const YUANFENJU_KEY = 'SMrRNpuFo4ugVIKBNFSv3E8MF';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function lsGet(k){ try { return localStorage.getItem(k); } catch(_) { return null; } }
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(_) {} }
+
 
 function getUserId(){
   let u = lsGet('yzg_uid');
@@ -392,6 +421,8 @@ const SLIDES = [
   {tag:'命局 · 恋爱', title:'感情与姻缘', desc:'感情特质、姻缘时机与相处模式。'},
   {tag:'命局 · 财运', title:'财富密码', desc:'财运结构、适合的赚钱方式与关键节点。'},
   {tag:'命局 · 婚姻家庭', title:'婚姻与家庭', desc:'婚姻走向、家庭缘分与相处要点。'},
+  {tag:'命局 · 合盘', title:'两人契合度', desc:'输入你和对方的生辰，看相处的优势与磨合点。'},
+  {tag:'命局 · 复合', title:'分开与复合', desc:'看分开的根源，评估复合的可能与风险。'},
   {tag:'掌纹', title:'AI 手相解读', desc:'生命线、智慧线、感情线的实际形态解读。'},
   {tag:'奇门遁甲', title:'起局解盘', desc:'写下你要问的一件事，AI 给出结论与行动建议。'},
 ];
@@ -435,7 +466,8 @@ function showPanel(id){
   if (id === 'home') restartAutoplay(); else clearInterval(slideTimer);
 }
 
-/* ═══════════ 命局：分类 ═══════════ */
+/* ═══════════ 命局：分类 ═══════════
+   合盘、复合需要两人生辰，当前接口只支持单人排盘，所以暂不显示。 */
 const MODS = {
   rizhu:        {title:'日主深度解读', key:'rizhu_analysis', icon:'✦'},
   wuxing:       {title:'五行格局',     key:'wuxing_balance', icon:'⚖'},
@@ -449,6 +481,8 @@ const CATS = [
   {key:'lianai', name:'恋爱',     desc:'聚焦感情特质、姻缘时机与相处模式。',                   mods:['relationship','rizhu','dayun']},
   {key:'caiyun', name:'财运',     desc:'聚焦财运结构、适合的赚钱方式与关键节点。',             mods:['wealth','career','wuxing']},
   {key:'hunyin', name:'婚姻·家庭', desc:'聚焦婚姻走向、家庭缘分与相处要点。',                   mods:['relationship','dayun','rizhu']},
+  {key:'hepan',  name:'合盘',     desc:'输入你和对方的生辰，看两人八字的契合与互补之处。',       dual:true, labelB:'对方'},
+  {key:'fuhe',   name:'复合',     desc:'输入你和对方（前任）的生辰，看分开的根源与复合的可能。', dual:true, labelB:'对方（前任）'},
 ];
 let cat = CATS[0];
 function renderChips(){
@@ -456,18 +490,33 @@ function renderChips(){
   CATS.forEach(c => {
     const b = document.createElement('button');
     b.className = 'chip' + (c === cat ? ' on' : ''); b.textContent = c.name;
-    b.onclick = () => { cat = c; renderChips(); };
+    b.onclick = () => { cat = c; renderChips(); updateFormMode(); };
     box.appendChild(b);
   });
   $('catDesc').textContent = cat.desc;
 }
 renderChips();
 
-let sex = 1, _basicGrant = null, _deepGrant = null, _lastPaipan = null, _lastName = '', _lastRd = null;
+/* 合盘/复合需要两人生辰，切到这两类时显示第二份表单 */
+function updateFormMode(){
+  const dual = !!cat.dual;
+  $('card-b').style.display = dual ? 'block' : 'none';
+  $('cardA-lbl').textContent = dual ? '你的信息' : '基本信息';
+  $('nameA-lbl').textContent = dual ? '你的姓名（可选）' : '姓名（可选）';
+  $('btn-bazi').textContent = dual ? '✦ 起局排盘 · 开始合盘解读' : '✦ 起局排盘 · 开始解读';
+}
+updateFormMode();
+
+let sex = 1, sex2 = 0, _basicGrant = null, _deepGrant = null, _lastPaipan = null, _lastName = '', _lastRd = null;
 function setGender(v){
   sex = v;
   $('g-male').className = 'seg-btn' + (v === 1 ? ' on' : '');
   $('g-female').className = 'seg-btn' + (v === 0 ? ' on' : '');
+}
+function setGender2(v){
+  sex2 = v;
+  $('g2-male').className = 'seg-btn' + (v === 1 ? ' on' : '');
+  $('g2-female').className = 'seg-btn' + (v === 0 ? ' on' : '');
 }
 
 async function takeGrant(){
@@ -489,9 +538,9 @@ async function triggerReferral(){
 }
 (function(){ const ref = new URLSearchParams(location.search).get('ref'); if (ref) lsSet('yzg_ref', ref); })();
 
-async function callYuanfenju(name, year, month, day, hour){
+async function callYuanfenju(name, year, month, day, hour, sexOverride){
   const r = await fetch(API + '/yuanfenju', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({api_key:YUANFENJU_KEY, name, sex, type:1, year, month, day, hours:hour, minute:0})});
+    body: JSON.stringify({api_key:YUANFENJU_KEY, name, sex:(sexOverride ?? sex), type:1, year, month, day, hours:hour, minute:0})});
   if (!r.ok) throw new Error('排盘接口请求失败');
   const j = await r.json();
   if (j.errcode !== 0) throw new Error('排盘失败：' + (j.errmsg || '未知错误'));
@@ -508,6 +557,29 @@ async function callClaude(grant, pd, c){
   };
   const user = '请根据以下八字排盘数据进行深度解读。\n解读重点：' + c.name + '（' + c.desc + '）\n\n【排盘数据】\n' + JSON.stringify(data, null, 2) +
     '\n\n【输出格式】直接输出JSON，不要markdown代码块：{"mingge":"命格类型6-10字","mingge_desc":"命格总述80字内","rizhu_analysis":"日主深度解读100字内，必须说出表面与内心矛盾","wuxing_balance":"五行强弱60字内","career":"事业方80字内，给出2-3个具体方向","wealth":"财运分析60字内","relationship":"感情婚姻60字内","dayun_hint":"大运提示60字内，提及具体时间节点","locked_preview":"隐藏内容预览60字内，神秘且有吸引力，暗示关键转折年份或今年特殊信号","advice":"大师寄语20字内"}';
+  const r = await fetch(CLAUDE_PROXY, {method:'POST',
+    headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','x-grant':grant || ''},
+    body: JSON.stringify({model:'claude-sonnet-4-6', max_tokens:1500, temperature:.3, system:BAZI_SYSTEM_PROMPT, messages:[{role:'user', content:user}]})});
+  if (!r.ok) throw new Error('解读请求失败 (' + r.status + ')');
+  const j = await r.json();
+  const raw = (j.content || []).find(b => b.type === 'text')?.text || '';
+  try { return JSON.parse(raw.replace(/```json|```/g, '').trim()); }
+  catch(_) { const m = raw.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw new Error('解析失败，请重试'); }
+}
+
+/* 合盘/复合：两份排盘数据一起交给 AI，产出契合度描述（不生成伪精确的匹配分数） */
+async function callClaudeHepan(grant, pdA, pdB, c, nameA, nameB){
+  const pack = pd => ({
+    四柱: pd.bazi_info?.bazi || [], 天干十神: pd.bazi_info?.tg_cg_god || [], 藏干: pd.bazi_info?.dz_cg || [],
+    长生: pd.bazi_info?.day_cs || [], 纳音: pd.bazi_info?.na_yin || [], 大运: pd.dayun_info?.big || [],
+    大运起始年: pd.dayun_info?.big_start_year || [], 空亡: pd.bazi_info?.kw || '', 起运: pd.base_info?.qiyun || ''
+  });
+  const data = { [nameA || '你']: pack(pdA), [nameB || '对方']: pack(pdB) };
+  const isFuhe = c.key === 'fuhe';
+  const user = '请根据以下两人的八字排盘数据，进行' + c.name + '解读（' + c.desc + '）。\n\n【两人排盘数据】\n' + JSON.stringify(data, null, 2) +
+    (isFuhe
+      ? '\n\n【输出格式】直接输出JSON，不要markdown代码块：{"verdict":"总评一句话40字内","chemistry":"两人性格互动与吸引力来源100字内","breakup_pattern":"分开的性格根源与相处模式100字内，不编造具体事件，只说性格互动规律","reunion_window":"复合的可能性与时机条件80字内","risks":"若复合需注意的风险80字内","advice":"建议60字内"}'
+      : '\n\n【输出格式】直接输出JSON，不要markdown代码块：{"verdict":"总评一句话40字内","chemistry":"两人性格互动与吸引力来源100字内","strengths":"两人相处的优势与互补之处100字内","frictions":"需要磨合的地方100字内","timing":"感情发展的关键时间节点80字内","advice":"建议60字内"}');
   const r = await fetch(CLAUDE_PROXY, {method:'POST',
     headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','x-grant':grant || ''},
     body: JSON.stringify({model:'claude-sonnet-4-6', max_tokens:1500, temperature:.3, system:BAZI_SYSTEM_PROMPT, messages:[{role:'user', content:user}]})});
@@ -554,17 +626,19 @@ function renderDayun(pd){
 }
 
 function renderBazi(name, pd, r){
+  $('paywall').style.display = '';
   $('bz-name').textContent = (name || '命主') + ' 命盘';
   $('bz-sizhu').innerHTML = renderSizhu(pd);
   $('bz-dayun').innerHTML = renderDayun(pd);
   $('bz-mingge-type').textContent = r.mingge || '—';
   $('bz-mingge-desc').textContent = r.mingge_desc || '—';
+  // 按分类只展示该分类相关的模块
   $('bz-mods').innerHTML = cat.mods.map(k => {
     const m = MODS[k];
     return `<div class="card"><div class="lbl">${m.icon} ${m.title}</div><div class="sec-b">${esc(r[m.key] || '—')}</div></div>`;
   }).join('');
   $('lockedPreview').textContent = r.locked_preview || '此命格隐藏着重要信号，解锁查看完整深批…';
-  $('bz-advice').textContent = '"' + (r.advice || '命由己造，相由心生') + '"';
+  $('bz-advice').textContent = '“' + (r.advice || '命由己造，相由心生') + '”';
   $('shareUrl').value = location.origin + location.pathname + '?ref=' + getUserId();
   $('res-bazi').style.display = 'block';
   $('res-bazi').scrollIntoView({behavior:'smooth', block:'start'});
@@ -577,8 +651,30 @@ function renderBazi(name, pd, r){
   }).catch(() => {});
 }
 
+/* 合盘/复合的结果展示：两人四柱 + 契合度解读。不做深批解锁（深批提示词是单人逻辑，合盘另算） */
+function renderHepan(nameA, nameB, pdA, pdB, r, c){
+  $('bz-name').textContent = (nameA || '你') + ' × ' + (nameB || '对方') + ' · ' + c.name;
+  $('bz-sizhu').innerHTML =
+    `<div class="lbl" style="margin-top:.6rem">${esc(nameA || '你')} 的四柱</div>` + renderSizhu(pdA) +
+    `<div class="lbl" style="margin-top:1rem">${esc(nameB || '对方')} 的四柱</div>` + renderSizhu(pdB);
+  $('bz-dayun').innerHTML = '';
+  $('bz-mingge-type').textContent = r.verdict || '—';
+  $('bz-mingge-desc').textContent = r.chemistry || '—';
+  const fields = c.key === 'fuhe'
+    ? [['breakup_pattern','◈ 分开的根源'], ['reunion_window','⟳ 复合的可能'], ['risks','⚠ 需要注意']]
+    : [['strengths','✦ 相处的优势'], ['frictions','◈ 需要磨合'], ['timing','⟳ 关键节点']];
+  $('bz-mods').innerHTML = fields.map(([k, title]) =>
+    `<div class="card"><div class="lbl">${title}</div><div class="sec-b">${esc(r[k] || '—')}</div></div>`).join('');
+  $('paywall').style.display = 'none'; // 合盘深批暂未开发，先不放解锁入口
+  $('bz-advice').textContent = '“' + (r.advice || '相由心生，缘由己定') + '”';
+  $('shareUrl').value = location.origin + location.pathname + '?ref=' + getUserId();
+  $('res-bazi').style.display = 'block';
+  $('res-bazi').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
 async function startReading(){
   hideErr('bazi');
+  if (cat.dual) return startReadingDual();
   const name = $('b-name').value.trim() || '命主';
   const year = $('b-year').value, month = $('b-month').value, day = $('b-day').value;
   const hour = $('b-hour').value || 12;
@@ -612,6 +708,45 @@ async function startReading(){
     showErr('bazi', '解读失败，本次次数已退还：' + e.message);
   }
 }
+
+async function startReadingDual(){
+  const nameA = $('b-name').value.trim() || '你';
+  const nameB = $('b2-name').value.trim() || '对方';
+  const yearA = $('b-year').value, monthA = $('b-month').value, dayA = $('b-day').value, hourA = $('b-hour').value || 12;
+  const yearB = $('b2-year').value, monthB = $('b2-month').value, dayB = $('b2-day').value, hourB = $('b2-hour').value || 12;
+  if (!yearA || !monthA || !dayA) { showErr('bazi', '请填写完整的你的出生年月日'); return; }
+  if (!yearB || !monthB || !dayB) { showErr('bazi', '请填写完整对方的出生年月日'); return; }
+
+  let g;
+  try { g = await takeGrant(); }
+  catch(e) { showErr('bazi', '网络错误，请重试'); return; }
+  if (g.blocked === 'paywall') { openPay('bazi_basic'); return; }
+  if (g.blocked === 'quota') { showErr('bazi', '今天的免费名额已用完，请明天再来'); return; }
+  _basicGrant = g.grant;
+
+  $('btn-bazi').style.display = 'none';
+  $('res-bazi').style.display = 'none';
+  $('ld-bazi').style.display = 'block';
+  const steps = ['排布两人四柱八字…','比对五行与十神…','分析相处模式…','生成合盘解读…'];
+  let si = 0; const t = setInterval(() => { si = (si+1) % steps.length; $('ld-bazi-step').textContent = steps[si]; }, 1500);
+  try {
+    const pdA = await callYuanfenju(nameA, yearA, monthA, dayA, hourA, sex);
+    const pdB = await callYuanfenju(nameB, yearB, monthB, dayB, hourB, sex2);
+    const rd = await callClaudeHepan(_basicGrant, pdA, pdB, cat, nameA, nameB);
+    clearInterval(t);
+    _basicGrant = null;
+    $('ld-bazi').style.display = 'none';
+    renderHepan(nameA, nameB, pdA, pdB, rd, cat);
+    triggerReferral();
+  } catch(e) {
+    clearInterval(t);
+    $('ld-bazi').style.display = 'none';
+    $('btn-bazi').style.display = 'block';
+    await refund(_basicGrant); _basicGrant = null;
+    showErr('bazi', '解读失败，本次次数已退还：' + e.message);
+  }
+}
+
 function resetBazi(){
   $('res-bazi').style.display = 'none';
   $('btn-bazi').style.display = 'block';
@@ -732,6 +867,7 @@ async function readPalm(){
   hideErr('palm');
   if (!palmB64) { showErr('palm', '请先拍照或选择一张手掌照片'); return; }
   $('res-palm').style.display = 'none';
+  // 同一张照片直接用缓存结果：结果一致，也不消耗次数
   let cacheKey = '';
   try {
     cacheKey = 'palm:' + hand + ':' + await sha256(palmB64);
