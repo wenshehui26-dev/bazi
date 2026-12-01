@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>易知阁 · 命局 / 掌纹 / 奇门</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#C4922A;--gold-light:#E2C06A;--ink:#080810;--card:#13131E;--card2:#1A1A28;--border:rgba(196,146,42,.2);--border2:rgba(196,146,42,.45);--text:#EAE4D8;--muted:#8a847c;--err:#F09080;--shade:#0a0a12}
+html,body{background:var(--ink);color:var(--text);font-family:-apple-system,'PingFang SC','Noto Sans SC',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(160,110,20,.16),transparent 65%);pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 1rem 3rem}
+
+/* ── 2.5D 舞台 ── */
+.stage{position:relative;height:200px;margin-top:.8rem;perspective:900px}
+.stage-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s ease}
+.layer{position:absolute;inset:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .35s ease}
+.l-back{background:radial-gradient(circle at 50% 38%,rgba(196,146,42,.24),transparent 66%);transform:translateZ(-80px) scale(1.15)}
+.l-mid{border:.5px solid var(--border);background:linear-gradient(160deg,rgba(28,28,44,.92),rgba(14,14,24,.75));box-shadow:0 22px 40px rgba(0,0,0,.55)}
+.l-front{transform:translateZ(60px);pointer-events:none}
+.orbit{position:absolute;width:280px;height:280px;border-radius:50%;border:.5px dashed rgba(196,146,42,.2);left:50%;top:50%;margin:-140px 0 0 -140px;transform:rotateX(68deg);animation:spin 22s linear infinite;transform-style:preserve-3d}
+@keyframes spin{to{transform:rotateX(68deg) rotateZ(360deg)}}
+.seal{width:76px;height:76px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-size:28px;color:var(--gold-light);box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 26px rgba(196,146,42,.16);background:var(--shade)}
+.title{font-family:'Noto Serif SC',serif;font-size:1.75rem;letter-spacing:.22em;color:var(--gold-light);margin-top:.7rem}
+.sub{font-size:.68rem;letter-spacing:.26em;color:var(--muted);margin-top:.3rem}
+
+/* ── 顶部导航：立体按钮 ── */
+.nav{display:flex;gap:.6rem;justify-content:center;margin:.8rem 0 1rem}
+.nav-btn{flex:1;max-width:136px;padding:.62rem .4rem;border-radius:12px;background:var(--card);border:.5px solid var(--border);color:var(--muted);font-size:.88rem;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 var(--shade),0 8px 16px rgba(0,0,0,.45);transition:transform .2s,box-shadow .2s,color .2s}
+.nav-btn.on{color:var(--gold-light);border-color:var(--border2);transform:translateY(-3px);box-shadow:0 6px 0 var(--shade),0 14px 24px rgba(0,0,0,.6);background:linear-gradient(160deg,#1f1d2a,#14131d)}
+
+.panel{display:none}
+.panel.on{display:block}
+
+/* ── 卡片：底边挤出的厚度感 ── */
+.card{background:var(--card);border:.5px solid var(--border);border-radius:16px;padding:1.1rem;margin-bottom:1rem;box-shadow:0 3px 0 var(--shade),0 10px 24px rgba(0,0,0,.45);transition:transform .3s}
+.card:hover{transform:translateY(-2px)}
+.lbl{font-size:.68rem;letter-spacing:.18em;color:var(--gold);margin-bottom:.7rem}
+.field{margin-bottom:.8rem}
+.fl{font-size:.72rem;color:var(--muted);margin-bottom:.35rem}
+.in{width:100%;background:rgba(255,255,255,.03);border:.5px solid rgba(255,255,255,.12);border-radius:8px;padding:.65rem .8rem;color:var(--text);font-size:.88rem;font-family:inherit;outline:none}
+.in:focus{border-color:var(--border2)}
+.in option{background:#1A1A28}
+textarea.in{resize:none;height:84px;line-height:1.6}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem}
+.seg{display:flex;gap:.6rem}
+.seg-btn{flex:1;padding:.6rem;text-align:center;border:.5px solid rgba(255,255,255,.12);border-radius:8px;color:var(--muted);font-size:.85rem;cursor:pointer;background:rgba(255,255,255,.02)}
+.seg-btn.on{background:rgba(196,146,42,.12);border-color:var(--border2);color:var(--gold-light)}
+
+/* 分类 chips */
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:.8rem}
+.chip{padding:.4rem .95rem;border:.5px solid var(--border);border-radius:20px;color:var(--muted);font-size:.8rem;cursor:pointer;background:transparent;font-family:inherit}
+.chip.on{color:var(--gold-light);border-color:var(--border2);background:rgba(196,146,42,.12)}
+.cat-desc{font-size:.8rem;color:var(--muted);text-align:center;margin-bottom:1rem;line-height:1.7}
+
+.btn{display:block;width:100%;padding:.95rem;background:linear-gradient(160deg,rgba(196,146,42,.28),rgba(196,146,42,.08));border:.5px solid rgba(196,146,42,.5);border-radius:12px;color:var(--gold-light);font-family:'Noto Serif SC',serif;font-size:1rem;letter-spacing:.15em;cursor:pointer;box-shadow:0 4px 0 #5a4210,0 12px 22px rgba(0,0,0,.45);margin-bottom:1rem;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #5a4210}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#8B6010);color:#0A0800;border:none;font-weight:400}
+
+.err{background:rgba(196,80,58,.08);border:.5px solid rgba(196,80,58,.3);border-radius:10px;padding:.8rem 1rem;font-size:.8rem;color:var(--err);display:none;line-height:1.7;margin-bottom:1rem}
+.loading{display:none;text-align:center;padding:2rem 1rem;color:var(--gold-light);font-family:'Noto Serif SC',serif}
+.loading small{display:block;margin-top:.4rem;color:var(--muted);font-family:inherit;font-size:.7rem}
+.result{display:none;animation:up .6s ease}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.verdict{font-family:'Noto Serif SC',serif;font-size:1.05rem;color:var(--gold-light);line-height:1.8}
+.sec-b{font-size:.88rem;line-height:1.95;white-space:pre-wrap}
+.mod{background:var(--card2);border:.5px solid var(--border);border-radius:12px;padding:.9rem;margin-bottom:.7rem;box-shadow:0 2px 0 var(--shade),0 6px 14px rgba(0,0,0,.35)}
+.mod-name{font-size:.68rem;letter-spacing:.14em;color:var(--gold);margin-bottom:.4rem}
+.mod-text{font-size:.85rem;line-height:1.9}
+.foot{text-align:center;font-size:.65rem;color:var(--muted);padding:1rem 1.5rem 2rem;line-height:1.9}
+
+/* 四柱表 */
+.mp-wrap{overflow-x:auto;margin:0 -4px}
+.mp{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+.mp td{padding:7px 3px;border:1px solid var(--border);color:var(--text)}
+.mp .rl{color:var(--gold);font-size:11px;white-space:nowrap;background:rgba(196,146,42,.06);width:36px}
+.mp .cl{color:var(--gold-light);font-size:12px;background:rgba(196,146,42,.04)}
+.mp .dy{background:rgba(196,146,42,.1)!important}
+.mp .big{font-size:22px;font-family:'Noto Serif SC',serif;padding:9px 3px}
+.mp .gold{color:var(--gold)}
+.mp-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;background:rgba(196,146,42,.05);border-radius:6px;font-size:12px;color:var(--muted)}
+.mp-meta b{color:var(--gold-light);font-weight:400;margin-left:2px}
+.shensha{margin-top:8px;padding:8px 12px;background:rgba(196,146,42,.05);border-radius:6px;font-size:11px;color:var(--muted);line-height:1.8}
+.dayun-title{color:var(--gold);font-size:13px;letter-spacing:4px;text-align:center;margin:16px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.dayun-grid{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.dy-item{flex:0 0 60px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 4px;text-align:center;font-size:11px;box-shadow:0 2px 0 var(--shade)}
+.dy-item .y{color:var(--muted);font-size:10px;margin-bottom:4px}
+.dy-item .gz{font-size:16px;font-family:'Noto Serif SC',serif;line-height:1.4}
+.dy-item.cur{border-color:var(--gold);background:rgba(196,146,42,.08)}
+.dy-item .cl{font-size:9px;color:var(--gold)}
+
+/* 付费墙 */
+.paywall{border:1px solid rgba(196,146,42,.35)}
+.pw-items{margin-bottom:.9rem}
+.pw-item{font-size:.8rem;padding:.25rem 0}
+.pw-item::before{content:'✦ ';color:var(--gold);font-size:.6rem}
+.blur{filter:blur(5px);background:rgba(255,255,255,.02);border-radius:8px;padding:.7rem;font-size:.82rem;line-height:1.85;color:rgba(234,228,216,.5);margin-bottom:1rem;user-select:none}
+.price-note{text-align:center;font-size:.7rem;color:var(--muted);margin-top:.5rem}
+.credit{margin-top:10px;font-size:.75rem;color:var(--gold);display:none}
+.share-box{margin-top:14px;padding:12px;background:rgba(196,146,42,.06);border:.5px solid var(--border);border-radius:10px}
+.share-row{display:flex;gap:6px;margin-top:6px}
+.share-row input{flex:1;background:rgba(255,255,255,.03);border:.5px solid rgba(255,255,255,.1);border-radius:6px;padding:6px 8px;color:var(--muted);font-size:.68rem;outline:none;min-width:0}
+.mini{padding:6px 10px;background:rgba(196,146,42,.12);border:.5px solid var(--border2);border-radius:6px;color:var(--gold-light);font-size:.72rem;cursor:pointer;white-space:nowrap;font-family:inherit}
+#deepSection{display:none;margin-top:8px}
+.deep-load{text-align:center;padding:30px;color:var(--gold-light);display:none}
+.deep-content{display:none}
+
+/* 掌纹 */
+.hand-row{display:flex;gap:.6rem;margin-bottom:.9rem}
+.pick{display:block;text-align:center;padding:1.4rem 1rem;border:1px dashed var(--border2);border-radius:12px;color:var(--gold-light);font-size:.9rem;cursor:pointer;background:rgba(196,146,42,.03)}
+#palmPreview{display:none;width:100%;max-height:300px;object-fit:contain;border-radius:10px;margin-top:.8rem}
+.tip{font-size:.7rem;color:var(--muted);line-height:1.8;margin-top:.7rem}
+.foot-note{font-size:.68rem;color:var(--muted);text-align:center;margin-bottom:1rem}
+
+/* 奇门盘 */
+.plate-meta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.78rem;color:var(--muted);margin-bottom:.8rem}
+.plate-meta b{color:var(--gold-light);font-weight:400}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.cell{background:var(--card2);border:.5px solid var(--border);border-radius:8px;padding:.5rem .3rem;text-align:center;font-size:.72rem;line-height:1.55;min-height:92px;box-shadow:0 2px 0 var(--shade)}
+.cell .pn{color:var(--gold);font-size:.66rem;margin-bottom:.15rem}
+.cell .dei{color:#9ab8e0}
+.cell .star{color:var(--text)}
+.cell .gate{color:var(--gold-light)}
+.cell .gan{color:var(--muted)}
+.cell .flag{color:#d98a7a;font-size:.62rem}
+
+/* 付费弹窗 */
+.pay-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;align-items:center;justify-content:center}
+.pay-overlay.show{display:flex}
+.pay-box{background:#1a1a2e;border:1px solid #c4922a;border-radius:16px;padding:24px 20px;text-align:center;max-width:320px;width:90%;position:relative}
+.pay-close{position:absolute;top:10px;right:14px;color:#888;font-size:20px;cursor:pointer}
+.pay-title{color:#c4922a;font-size:18px;font-weight:600;margin-bottom:4px}
+.pay-sub{color:#888;font-size:12px;margin-bottom:14px}
+.pay-qr{width:220px;height:220px;border-radius:8px;margin:0 auto 12px;display:none}
+.pay-tip{color:#aaa;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 2.5D 舞台 -->
+  <header class="stage" id="stage">
+    <div class="stage-inner" id="stageInner">
+      <div class="orbit"></div>
+      <div class="layer l-back" id="lBack"></div>
+      <div class="layer l-mid"></div>
+      <div class="layer l-front" id="lFront">
+        <div class="seal">易</div>
+        <div class="title">易 知 阁</div>
+        <div class="sub">AI · 命局 · 掌纹 · 奇门</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 顶部三个板块 -->
+  <nav class="nav">
+    <button class="nav-btn on" data-panel="bazi" onclick="showPanel('bazi')">命局</button>
+    <button class="nav-btn" data-panel="palm" onclick="showPanel('palm')">掌纹</button>
+    <button class="nav-btn" data-panel="qimen" onclick="showPanel('qimen')">奇门</button>
+  </nav>
+
+  <!-- ════════ 命局 ════════ -->
+  <section class="panel on" id="panel-bazi">
+    <div class="chips" id="chips"></div>
+    <div class="cat-desc" id="catDesc"></div>
+
+    <div class="card">
+      <div class="lbl">基本信息</div>
+      <div class="field"><div class="fl">姓名（可选）</div><input class="in" id="b-name" placeholder="请输入姓名"></div>
+      <div class="field"><div class="fl">性别</div>
+        <div class="seg">
+          <div class="seg-btn on" id="g-male" onclick="setGender(1)">♂ 男命</div>
+          <div class="seg-btn" id="g-female" onclick="setGender(0)">♀ 女命</div>
+        </div>
+      </div>
+      <div class="field"><div class="fl">出生日期</div>
+        <div class="row3">
+          <input class="in" id="b-year" type="number" placeholder="年" min="1900" max="2030">
+          <input class="in" id="b-month" type="number" placeholder="月" min="1" max="12">
+          <input class="in" id="b-day" type="number" placeholder="日" min="1" max="31">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0"><div class="fl">时辰（可选）</div>
+        <select class="in" id="b-hour">
+          <option value="">不确定</option>
+          <option value="0">子时 23-01</option><option value="2">丑时 01-03</option><option value="4">寅时 03-05</option>
+          <option value="6">卯时 05-07</option><option value="8">辰时 07-09</option><option value="10">巳时 09-11</option>
+          <option value="12">午时 11-13</option><option value="14">未时 13-15</option><option value="16">申时 15-17</option>
+          <option value="18">酉时 17-19</option><option value="20">戌时 19-21</option><option value="22">亥时 21-23</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="err" id="err-bazi"></div>
+    <button class="btn" id="btn-bazi" onclick="startReading()">✦ 起局排盘 · 开始解读</button>
+    <div class="loading" id="ld-bazi">正在推演命局…<small id="ld-bazi-step">排布四柱八字</small></div>
+
+    <div class="result" id="res-bazi">
+      <div class="card">
+        <div class="lbl" id="bz-name">命盘</div>
+        <div id="bz-sizhu"></div>
+        <div id="bz-dayun"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">命格解读</div>
+        <div class="verdict" id="bz-mingge-type"></div>
+        <div class="sec-b" id="bz-mingge-desc" style="margin-top:.5rem"></div>
+      </div>
+      <div id="bz-mods"></div>
+      <div class="card paywall" id="paywall">
+        <div class="lbl">🔒 完整命局深批</div>
+        <div class="pw-items">
+          <div class="pw-item">流年详批 · 今年每月关键时机</div>
+          <div class="pw-item">贵人方位 · 你的专属助运方向</div>
+          <div class="pw-item">命中转折点 · 具体年份与信号</div>
+          <div class="pw-item">感情细节 · 姻缘时机与对象特征</div>
+          <div class="pw-item">财富密码 · 最适合你的赚钱方式</div>
+        </div>
+        <div class="blur" id="lockedPreview"></div>
+        <button class="btn btn-gold" id="btnUnlock" onclick="handleDeepUnlock()">解锁完整深批 · ¥19.9</button>
+        <div class="price-note">一次性付费 · 永久查看 · 支持微信 / 支付宝</div>
+        <div class="credit" id="creditStatus">🎴 当前积分：<b id="creditCount">0</b> 次深批</div>
+        <div class="share-box">
+          <div style="font-size:.72rem;color:var(--gold);margin-bottom:6px">📤 邀请好友得积分 · 1次深批免费</div>
+          <div class="share-row"><input id="shareUrl" readonly><button class="mini" onclick="copyText(document.getElementById('shareUrl').value)">复制</button></div>
+          <div style="font-size:.65rem;color:var(--muted);margin-top:6px">好友完成八字解读 → 你得1积分 → 免费深批</div>
+        </div>
+      </div>
+      <div id="deepSection">
+        <div class="deep-load" id="deepLoading"><div style="font-size:28px;margin-bottom:10px">✦</div><div id="deepLoadStep">正在生成完整深批…</div></div>
+        <div class="deep-content" id="deepContent"></div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="verdict" id="bz-advice" style="font-size:.95rem"></div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:.85rem;margin-bottom:.8rem">你的命局解读出来了 ✦</div>
+        <button class="btn" style="margin-bottom:.6rem" onclick="copyText(location.href)">🔗 复制链接分享给朋友</button>
+        <button class="btn" style="margin:0" onclick="resetBazi()">↩ 重新测算</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 掌纹 ════════ -->
+  <section class="panel" id="panel-palm">
+    <div class="card">
+      <div class="lbl">选择要看的手</div>
+      <div class="hand-row">
+        <div class="seg-btn on" id="h-left" onclick="setHand('左手')">左手</div>
+        <div class="seg-btn" id="h-right" onclick="setHand('右手')">右手</div>
+      </div>
+      <label class="pick" for="palmFile">📷 拍照或选择手掌照片</label>
+      <input type="file" id="palmFile" accept="image/*" style="display:none" onchange="pickPalm(this)">
+      <img id="palmPreview" alt="">
+      <div class="tip">拍摄要点：手掌完全张开，掌心朝向镜头；光线充足，不要逆光；让三条主线（生命线、智慧线、感情线）都清晰可见。</div>
+    </div>
+    <div class="err" id="err-palm"></div>
+    <button class="btn" id="btn-palm" onclick="readPalm()">✦ 开始解读</button>
+    <div class="loading" id="ld-palm">正在细看掌纹…<small>通常需要 15–30 秒，请勿关闭页面</small></div>
+    <div class="result" id="res-palm">
+      <div class="card"><div class="lbl">观察到的特征</div><div class="sec-b" id="pm-features" style="color:var(--muted);font-size:.8rem"></div></div>
+      <div class="card"><div class="lbl">总评</div><div class="verdict" id="pm-verdict"></div></div>
+      <div class="card"><div class="lbl">生命线</div><div class="sec-b" id="pm-life"></div></div>
+      <div class="card"><div class="lbl">智慧线</div><div class="sec-b" id="pm-head"></div></div>
+      <div class="card"><div class="lbl">感情线</div><div class="sec-b" id="pm-heart"></div></div>
+      <div class="card"><div class="lbl">事业与财运</div><div class="sec-b" id="pm-career"></div></div>
+      <div class="card"><div class="lbl">建议</div><div class="sec-b" id="pm-advice"></div></div>
+    </div>
+    <div class="foot">掌纹 · AI 手相解读 · 每位用户免费 1 次<br>解读依据传统手相学，仅供娱乐参考，请理性看待<br>照片仅用于本次解读，不会保存</div>
+  </section>
+
+  <!-- ════════ 奇门 ════════ -->
+  <section class="panel" id="panel-qimen">
+    <div class="card">
+      <div class="lbl">所问之事（一件事，写清楚）</div>
+      <div class="field"><textarea class="in" id="qm-question" maxlength="200" placeholder="例如：下周三的面试能否通过？"></textarea></div>
+      <div class="lbl">起局时间（默认为现在；问事请用提问的时刻）</div>
+      <input class="in" id="qm-when" type="datetime-local">
+    </div>
+    <div class="err" id="err-qimen"></div>
+    <button class="btn" id="btn-qimen" onclick="submitQimen()">✦ 起局解盘 · ¥19.9</button>
+    <div class="foot-note">每次解盘 ¥19.9，付款后自动开始<br>时间以你手机本地时间为准（按北京时间起局）</div>
+    <div class="loading" id="ld-qimen">正在起局推演…<small>通常需要 20–40 秒，请勿关闭页面</small></div>
+    <div class="result" id="res-qimen">
+      <div class="card">
+        <div class="lbl">奇门盘</div>
+        <div class="plate-meta" id="qm-meta"></div>
+        <div class="grid9" id="qm-grid"></div>
+      </div>
+      <div class="card"><div class="lbl">结论</div><div class="verdict" id="qm-verdict"></div></div>
+      <div class="card"><div class="lbl">盘面分析</div><div class="sec-b" id="qm-analysis"></div></div>
+      <div class="card"><div class="lbl">方位与时机</div><div class="sec-b" id="qm-direction"></div></div>
+      <div class="card"><div class="lbl">行动建议</div><div class="sec-b" id="qm-advice"></div></div>
+    </div>
+    <div class="foot">奇门 · AI 遁甲解盘<br>解读依据传统奇门遁甲，仅供娱乐参考，请理性看待</div>
+  </section>
+
+  <div class="foot">易知阁 · AI 命理 · Powered by Claude<br>解读结果依据传统命理学，仅供娱乐参考，请理性看待</div>
+</div>
+
+<!-- 付费弹窗（三个板块共用） -->
+<div class="pay-overlay" id="payOverlay">
+  <div class="pay-box">
+    <span class="pay-close" onclick="closePay()">✕</span>
+    <div class="pay-title" id="payTitle"></div>
+    <div class="pay-sub" id="paySub"></div>
+    <img class="pay-qr" id="payQr" alt="">
+    <div class="pay-tip" id="payTip"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════ 基础 ═══════════ */
+const $ = id => document.getElementById(id);
+const API = 'https://api.yizhige.top';
+const CLAUDE_PROXY = API + '/v1/messages';
+const QR_BASE = 'https://wenshehui26-dev.github.io/bazi/';
+const YUANFENJU_KEY = 'SMrRNpuFo4ugVIKBNFSv3E8MF';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function lsGet(k){ try { return localStorage.getItem(k); } catch(_) { return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(_) {} }
+
+function getUserId(){
+  let u = lsGet('yzg_uid');
+  if (!u) { u = 'u_' + Math.random().toString(36).slice(2) + Date.now().toString(36); lsSet('yzg_uid', u); }
+  return u;
+}
+function showErr(panel, msg){
+  const e = $('err-' + panel); e.textContent = msg; e.style.display = 'block';
+  clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 8000);
+}
+function hideErr(panel){ $('err-' + panel).style.display = 'none'; }
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); alert('已复制 ✓'); }
+  catch(_) {
+    const el = document.createElement('textarea'); el.value = text; document.body.appendChild(el);
+    el.select(); document.execCommand('copy'); document.body.removeChild(el); alert('已复制 ✓');
+  }
+}
+
+/* ═══════════ 2.5D 视差 ═══════════ */
+const stage = $('stage'), stageInner = $('stageInner');
+function tilt(x, y){
+  const r = stage.getBoundingClientRect();
+  const px = (x - r.left) / r.width - .5, py = (y - r.top) / r.height - .5;
+  stageInner.style.transform = `rotateX(${-py*14}deg) rotateY(${px*18}deg)`;
+  $('lBack').style.transform = `translateZ(-80px) scale(1.15) translate(${-px*14}px,${-py*10}px)`;
+  $('lFront').style.transform = `translateZ(60px) translate(${px*8}px,${py*6}px)`;
+}
+function untilt(){ stageInner.style.transform = ''; $('lBack').style.transform = ''; $('lFront').style.transform = ''; }
+stage.addEventListener('mousemove', e => tilt(e.clientX, e.clientY));
+stage.addEventListener('mouseleave', untilt);
+stage.addEventListener('touchmove', e => { const t = e.touches[0]; tilt(t.clientX, t.clientY); }, {passive:true});
+window.addEventListener('deviceorientation', e => {
+  if (e.gamma == null) return;
+  stageInner.style.transform = `rotateX(${clamp(e.beta-45,-12,12)*-.5}deg) rotateY(${clamp(e.gamma,-15,15)*.6}deg)`;
+});
+
+/* ═══════════ 板块切换 ═══════════ */
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'panel-' + id));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.panel === id));
+  window.scrollTo({top: stage.offsetHeight > 0 ? 0 : 0, behavior: 'smooth'});
+}
+
+/* ═══════════ 命局：分类 ═══════════ */
+const MODS = {
+  rizhu:        {title:'日主深度解读', key:'rizhu_analysis', icon:'✦'},
+  wuxing:       {title:'五行格局',     key:'wuxing_balance', icon:'⚖'},
+  career:       {title:'事业方向',     key:'career',         icon:'🏛'},
+  wealth:       {title:'财运分析',     key:'wealth',         icon:'💰'},
+  relationship: {title:'感情婚姻',     key:'relationship',   icon:'♡'},
+  dayun:        {title:'大运提示',     key:'dayun_hint',     icon:'⟳'},
+};
+const CATS = [
+  {key:'zonghe', name:'综合',     desc:'综合四柱、五行、事业、财运、感情与大运，给出完整解读。', mods:['rizhu','wuxing','career','wealth','relationship','dayun']},
+  {key:'lianai', name:'恋爱',     desc:'聚焦感情特质、姻缘时机与相处模式。',                   mods:['relationship','rizhu','dayun']},
+  {key:'caiyun', name:'财运',     desc:'聚焦财运结构、适合的赚钱方式与关键节点。',             mods:['wealth','career','wuxing']},
+  {key:'hunyin', name:'婚姻·家庭', desc:'聚焦婚姻走向、家庭缘分与相处要点。',                   mods:['relationship','dayun','rizhu']},
+];
+let cat = CATS[0];
+function renderChips(){
+  const box = $('chips'); box.innerHTML = '';
+  CATS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (c === cat ? ' on' : ''); b.textContent = c.name;
+    b.onclick = () => { cat = c; renderChips(); };
+    box.appendChild(b);
+  });
+  $('catDesc').textContent = cat.desc;
+}
+renderChips();
+
+let sex = 1, _basicGrant = null, _deepGrant = null, _lastPaipan = null, _lastName = '', _lastRd = null;
+function setGender(v){
+  sex = v;
+  $('g-male').className = 'seg-btn' + (v === 1 ? ' on' : '');
+  $('g-female').className = 'seg-btn' + (v === 0 ? ' on' : '');
+}
+
+async function takeGrant(){
+  const r = await fetch(API + '/use-bazi', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:getUserId()})});
+  if (r.status === 403) return {blocked:'paywall'};
+  if (r.status === 429) return {blocked:'quota'};
+  if (!r.ok) throw new Error('http ' + r.status);
+  const d = await r.json();
+  return {grant: d.grant || null};
+}
+async function refund(g){
+  if (!g) return;
+  try { await fetch(API + '/refund-grant', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({grant:g})}); } catch(_){}
+}
+async function triggerReferral(){
+  const ref = lsGet('yzg_ref'), me = getUserId();
+  if (!ref || ref === me) return;
+  try { await fetch(API + '/complete-bazi', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:me, refUserId:ref})}); } catch(_){}
+}
+(function(){ const ref = new URLSearchParams(location.search).get('ref'); if (ref) lsSet('yzg_ref', ref); })();
+
+async function callYuanfenju(name, year, month, day, hour){
+  const r = await fetch(API + '/yuanfenju', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({api_key:YUANFENJU_KEY, name, sex, type:1, year, month, day, hours:hour, minute:0})});
+  if (!r.ok) throw new Error('排盘接口请求失败');
+  const j = await r.json();
+  if (j.errcode !== 0) throw new Error('排盘失败：' + (j.errmsg || '未知错误'));
+  return j.data;
+}
+
+const BAZI_SYSTEM_PROMPT = '你是融合中国传统命理学与现代心理学的八字大师，精通《渊海子平》《三命通会》《五行大义》《滴天髓》《穷通宝鉴》等典籍。解读风格神秘有温度，言辞精准，善于说出让人"被看穿"的感觉。不夸张，不做绝对断言。';
+
+async function callClaude(grant, pd, c){
+  const data = {
+    四柱: pd.bazi_info?.bazi || [], 天干十神: pd.bazi_info?.tg_cg_god || [], 藏干: pd.bazi_info?.dz_cg || [],
+    长生: pd.bazi_info?.day_cs || [], 纳音: pd.bazi_info?.na_yin || [], 大运: pd.dayun_info?.big || [],
+    大运起始年: pd.dayun_info?.big_start_year || [], 空亡: pd.bazi_info?.kw || '', 起运: pd.base_info?.qiyun || ''
+  };
+  const user = '请根据以下八字排盘数据进行深度解读。\n解读重点：' + c.name + '（' + c.desc + '）\n\n【排盘数据】\n' + JSON.stringify(data, null, 2) +
+    '\n\n【输出格式】直接输出JSON，不要markdown代码块：{"mingge":"命格类型6-10字","mingge_desc":"命格总述80字内","rizhu_analysis":"日主深度解读100字内，必须说出表面与内心矛盾","wuxing_balance":"五行强弱60字内","career":"事业方80字内，给出2-3个具体方向","wealth":"财运分析60字内","relationship":"感情婚姻60字内","dayun_hint":"大运提示60字内，提及具体时间节点","locked_preview":"隐藏内容预览60字内，神秘且有吸引力，暗示关键转折年份或今年特殊信号","advice":"大师寄语20字内"}';
+  const r = await fetch(CLAUDE_PROXY, {method:'POST',
+    headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','x-grant':grant || ''},
+    body: JSON.stringify({model:'claude-sonnet-4-6', max_tokens:1500, temperature:.3, system:BAZI_SYSTEM_PROMPT, messages:[{role:'user', content:user}]})});
+  if (!r.ok) throw new Error('解读请求失败 (' + r.status + ')');
+  const j = await r.json();
+  const raw = (j.content || []).find(b => b.type === 'text')?.text || '';
+  try { return JSON.parse(raw.replace(/```json|```/g, '').trim()); }
+  catch(_) { const m = raw.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw new Error('解析失败，请重试'); }
+}
+
+function renderSizhu(pd){
+  const bi = pd.bazi_info || {}, base = pd.base_info || {};
+  const bazi = bi.bazi || [], shishen = bi.tg_cg_god || [], dzCg = bi.dz_cg || [], nayin = bi.na_yin || [], cs = bi.day_cs || [], dzGod = bi.dz_cg_god || [];
+  const idx = [0,1,2,3];
+  const tg = idx.map(i => (bazi[i] || '')[0] || '—');
+  const dz = idx.map(i => (bazi[i] || '')[1] || '—');
+  const sg = idx.map(i => i === 2 ? '日元' : (shishen[i] || '—'));
+  const cg = idx.map(i => (dzCg[i] || '—').replace(/\|/g, ' '));
+  const zs = idx.map(i => { const parts = (dzGod[i] || '').split('|'), lines = []; for (let j = 0; j < parts.length; j += 2) lines.push(esc(parts.slice(j, j+2).join(''))); return lines.join('<br>') || '—'; });
+  const ny = idx.map(i => esc(nayin[i] || '—'));
+  const cz = idx.map(i => esc(cs[i] || '—'));
+  const cols = ['年柱','月柱','日柱','时柱'];
+  const row = (label, arr, cls='') => `<tr><td class="rl">${label}</td>${arr.map((v,i) => `<td class="${cls}${i===2?' dy':''}">${v}</td>`).join('')}</tr>`;
+  return `<div class="mp-wrap"><table class="mp"><thead><tr><td class="rl"></td>${cols.map((c,i)=>`<td class="cl${i===2?' dy':''}">${c}</td>`).join('')}</tr></thead><tbody>`+
+    row('十神', sg.map(esc)) +
+    `<tr class="big-row"><td class="rl">天干</td>${tg.map((v,i)=>`<td class="big gold${i===2?' dy':''}">${esc(v)}</td>`).join('')}</tr>`+
+    `<tr><td class="rl">地支</td>${dz.map((v,i)=>`<td class="big${i===2?' dy':''}">${esc(v)}</td>`).join('')}</tr>`+
+    row('藏干', cg.map(esc)) + row('支神', zs) + row('纳音', ny) + row('长生', cz) +
+    `</tbody></table></div>` +
+    `<div class="mp-meta"><span>正格：<b>${esc(base.zhengge || '—')}</b></span><span>起运：<b>${esc(base.qiyun || '—')}</b></span><span>空亡：<b>${esc(bi.kw || '—')}</b></span></div>` +
+    `<div class="shensha"><div style="color:var(--gold);letter-spacing:1px;margin-bottom:4px">神煞</div>${
+      (pd.start_info?.jishen || []).map((s,i) => s ? `<span style="color:var(--gold-light)">${['年柱','月柱','日柱','时柱'][i]}：</span>${esc(s)}` : '').filter(Boolean).join('<br>') || '—'
+    }</div>`;
+}
+function renderDayun(pd){
+  const dy = pd.dayun_info || {}, big = dy.big || [], starts = dy.big_start_year || [];
+  const now = new Date().getFullYear();
+  const items = big.slice(0, 8).map((gz, i) => {
+    const s = starts[i] || 0, e = (starts[i+1] || s + 10) - 1;
+    const cur = s && now >= s && now <= e;
+    return `<div class="dy-item${cur?' cur':''}"><div class="y">${s}年</div><div class="gz">${esc((gz||'')[0])}<br>${esc((gz||'')[1])}</div>${cur?'<div class="cl">当前</div>':''}</div>`;
+  }).join('');
+  return `<div class="dayun-title">大 运</div><div class="dayun-grid">${items}</div>`;
+}
+
+function renderBazi(name, pd, r){
+  $('bz-name').textContent = (name || '命主') + ' 命盘';
+  $('bz-sizhu').innerHTML = renderSizhu(pd);
+  $('bz-dayun').innerHTML = renderDayun(pd);
+  $('bz-mingge-type').textContent = r.mingge || '—';
+  $('bz-mingge-desc').textContent = r.mingge_desc || '—';
+  $('bz-mods').innerHTML = cat.mods.map(k => {
+    const m = MODS[k];
+    return `<div class="card"><div class="lbl">${m.icon} ${m.title}</div><div class="sec-b">${esc(r[m.key] || '—')}</div></div>`;
+  }).join('');
+  $('lockedPreview').textContent = r.locked_preview || '此命格隐藏着重要信号，解锁查看完整深批…';
+  $('bz-advice').textContent = '"' + (r.advice || '命由己造，相由心生') + '"';
+  $('shareUrl').value = location.origin + location.pathname + '?ref=' + getUserId();
+  $('res-bazi').style.display = 'block';
+  $('res-bazi').scrollIntoView({behavior:'smooth', block:'start'});
+  fetch(API + '/user-info?userId=' + getUserId()).then(x => x.json()).then(d => {
+    const credits = d.bazi_credits || 0;
+    if (credits > 0) {
+      $('creditCount').textContent = credits; $('creditStatus').style.display = 'block';
+      $('btnUnlock').textContent = '使用积分解锁深批（剩余' + credits + '次）';
+    }
+  }).catch(() => {});
+}
+
+async function startReading(){
+  hideErr('bazi');
+  const name = $('b-name').value.trim() || '命主';
+  const year = $('b-year').value, month = $('b-month').value, day = $('b-day').value;
+  const hour = $('b-hour').value || 12;
+  if (!year || !month || !day) { showErr('bazi', '请填写完整的出生年月日'); return; }
+
+  let g;
+  try { g = await takeGrant(); }
+  catch(e) { showErr('bazi', '网络错误，请重试'); return; }
+  if (g.blocked === 'paywall') { openPay('bazi_basic'); return; }
+  if (g.blocked === 'quota') { showErr('bazi', '今天的免费名额已用完，请明天再来'); return; }
+  _basicGrant = g.grant;
+
+  $('btn-bazi').style.display = 'none';
+  $('res-bazi').style.display = 'none';
+  $('ld-bazi').style.display = 'block';
+  const steps = ['排布四柱八字…','推算大运流年…','分析五行格局…','深度解读命局…'];
+  let si = 0; const t = setInterval(() => { si = (si+1) % steps.length; $('ld-bazi-step').textContent = steps[si]; }, 1500);
+  try {
+    const pd = await callYuanfenju(name, year, month, day, hour);
+    const rd = await callClaude(_basicGrant, pd, cat);
+    clearInterval(t);
+    _basicGrant = null; _lastPaipan = pd; _lastName = name; _lastRd = rd;
+    $('ld-bazi').style.display = 'none';
+    renderBazi(name, pd, rd);
+    triggerReferral();
+  } catch(e) {
+    clearInterval(t);
+    $('ld-bazi').style.display = 'none';
+    $('btn-bazi').style.display = 'block';
+    await refund(_basicGrant); _basicGrant = null;
+    showErr('bazi', '解读失败，本次次数已退还：' + e.message);
+  }
+}
+function resetBazi(){
+  $('res-bazi').style.display = 'none';
+  $('btn-bazi').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* 深批 */
+async function handleDeepUnlock(){
+  const btn = $('btnUnlock');
+  btn.disabled = true; btn.textContent = '处理中…';
+  try {
+    const r = await fetch(API + '/use-bazi-deep', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:getUserId()})});
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (data.error === 'insufficient_credits') openPay('bazi_deep');
+      else showErr('bazi', '解锁失败：' + (data.error || '未知错误'));
+      btn.disabled = false; btn.textContent = '解锁完整深批 · ¥19.9';
+      return;
+    }
+    _deepGrant = data.grant || '';
+    btn.style.display = 'none';
+    await generateDeepContent();
+  } catch(e) {
+    showErr('bazi', '网络错误：' + e.message);
+    btn.disabled = false; btn.textContent = '解锁完整深批 · ¥19.9';
+  }
+}
+async function generateDeepContent(){
+  const section = $('deepSection'), loading = $('deepLoading'), content = $('deepContent');
+  section.style.display = 'block'; loading.style.display = 'block'; content.style.display = 'none';
+  section.scrollIntoView({behavior:'smooth', block:'start'});
+  const steps = ['分析命局深层结构…','推算流年关键节点…','解读感情财运密码…','生成完整深批报告…'];
+  let si = 0; const t = setInterval(() => { si = (si+1) % steps.length; $('deepLoadStep').textContent = steps[si]; }, 1800);
+  try {
+    const pd = _lastPaipan || {}, name = _lastName || '命主';
+    const bi = pd.bazi_info || {}, base = pd.base_info || {};
+    const dataStr = JSON.stringify({四柱:bi.bazi||[], 天干十神:bi.tg_cg_god||[], 藏干:bi.dz_cg||[], 长生:bi.day_cs||[], 纳音:bi.na_yin||[],
+      大运:pd.dayun_info?.big||[], 大运起始年:pd.dayun_info?.big_start_year||[], 空亡:bi.kw||'', 命格:base.zhengge||'', 起运:base.qiyun||''}, null, 2);
+    const prompt = '请对以下八字进行【完整深度批命】，远比基础解读更深入详尽。\n\n【命主】' + name + '\n【排盘数据】\n' + dataStr +
+      '\n\n【深批要求】请输出JSON格式，字段如下：\n{"title":"深批标题","core_secret":"命局核心秘密200字内","personality_deep":"性格深度剖析150字内，区分表面与内在","career_detail":"事业详批150字内","wealth_detail":"财运详批150字内","love_detail":"感情详批150字内","year_forecast":"今年运势150字内，结合大运流年说出具体月份","turning_points":"命中转折点100字内，列出2-3个关键年份及变化","action_advice":"行动建议100字内，给出3条趋吉避凶建议"}\n\n直接输出JSON，不要markdown代码块。';
+    const resp = await fetch(CLAUDE_PROXY, {method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','x-grant':_deepGrant || ''},
+      body: JSON.stringify({model:'claude-sonnet-4-6', max_tokens:3000, temperature:.3, system:BAZI_SYSTEM_PROMPT, messages:[{role:'user', content:prompt}]})});
+    clearInterval(t);
+    if (!resp.ok) { const err = await resp.json().catch(() => ({})); throw new Error(err.error?.message || '生成失败 ' + resp.status); }
+    const data = await resp.json();
+    const raw = (data.content || []).find(b => b.type === 'text')?.text || '';
+    let deep;
+    try { deep = JSON.parse(raw.replace(/```json|```/g, '').trim()); }
+    catch(_) { const m = raw.match(/\{[\s\S]*\}/); if (m) deep = JSON.parse(m[0]); else throw new Error('解析深批内容失败，请重试'); }
+    loading.style.display = 'none'; content.style.display = 'block';
+    content.innerHTML = renderDeepContent(deep);
+  } catch(e) {
+    clearInterval(t);
+    loading.style.display = 'none'; content.style.display = 'block';
+    content.innerHTML = `<div class="err" style="display:block;text-align:center">深批生成失败：${esc(e.message)}<br><br><button class="mini" onclick="generateDeepContent()">重试</button></div>`;
+  }
+}
+function renderDeepContent(d){
+  const sections = [
+    {icon:'✦', title:'命局核心秘密', key:'core_secret', color:'#f0c060'},
+    {icon:'◈', title:'性格深度剖析', key:'personality_deep', color:'#c8a8f0'},
+    {icon:'◆', title:'事业详批', key:'career_detail', color:'#80d0ff'},
+    {icon:'◇', title:'财运详批', key:'wealth_detail', color:'#80ffb0'},
+    {icon:'♡', title:'感情详批', key:'love_detail', color:'#ffb0c0'},
+    {icon:'◎', title:'今年运势', key:'year_forecast', color:'#f0e060'},
+    {icon:'▷', title:'命中转折点', key:'turning_points', color:'#ffcc80'},
+    {icon:'★', title:'行动建议', key:'action_advice', color:'#a0ffa0'},
+  ];
+  const head = d.title ? `<div style="text-align:center;font-size:20px;color:var(--gold-light);padding:16px 0 6px;letter-spacing:2px">${esc(d.title)}</div><div style="text-align:center;color:#888;font-size:13px;margin-bottom:18px">— 完整深批报告 —</div>` : '';
+  const blocks = sections.map(s => d[s.key] ? `<div class="card"><div style="font-size:13px;color:${s.color};margin-bottom:8px;letter-spacing:1px">${s.icon} ${s.title}</div><div class="sec-b" style="font-size:15px">${esc(d[s.key])}</div></div>` : '').join('');
+  return head + blocks;
+}
+
+/* ═══════════ 掌纹 ═══════════ */
+let hand = '左手', palmB64 = '';
+function setHand(h){ hand = h; $('h-left').className = 'seg-btn' + (h === '左手' ? ' on' : ''); $('h-right').className = 'seg-btn' + (h === '右手' ? ' on' : ''); }
+function pickPalm(inp){
+  const f = inp.files && inp.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1024 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const du = c.toDataURL('image/jpeg', .82);
+    palmB64 = du.split(',')[1];
+    const pv = $('palmPreview'); pv.src = du; pv.style.display = 'block';
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => showErr('palm', '这张图片无法读取，请换一张');
+  img.src = url;
+}
+async function sha256(str){
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(d)).map(x => x.toString(16).padStart(2,'0')).join('');
+}
+const PALM_SYSTEM = '你是精通中国传统手相学的相师。依据照片中手掌的实际形态作答，每条判断要引用你在图中看到的具体特征（线的长短、深浅、走向、分叉等）。语气沉稳温和，不夸大、不恐吓、不做医疗或寿命断言。看不清的部分如实说明看不清，不要编造。';
+function palmPrompt(h){
+  return '这是一张' + h + '手掌的照片。请先按固定词汇记录你在图中看到的特征（features），再严格依据 features 解读，同样的特征必须给出同样的结论，不要每次换说法。如果图中不是手掌或完全无法辨认，verdict 写"未识别到清晰的手掌，请重新拍摄"，其余字段留空。\n\n【features 固定格式】生命线:长度[长/中/短] 深浅[深/中/浅] 弧度[大/适中/平直]；智慧线:长度[长/中/短] 走向[上扬/平直/下垂]；感情线:终点[食指下/食指中指之间/中指下] 深浅[深/中/浅]；事业线:[明显/隐约/无]；其他:[有岛纹/有断裂/有分叉/无明显]。看不清的项写"看不清"。\n\n【输出格式】直接输出JSON，不要markdown代码块，字符串内部不要出现英文双引号（强调请用「」）：{"features":"按上面格式写","verdict":"总评一句话40字内","life":"生命线解读100字内","head":"智慧线解读100字内","heart":"感情线解读100字内","career":"事业与财运解读100字内","advice":"建议100字内"}';
+}
+function parsePalm(raw){
+  let r; try { r = JSON.parse(raw.replace(/```json|```/g,'').trim()); } catch(_) {}
+  if (!r) { const m = raw.match(/\{[\s\S]*\}/); if (m) { try { r = JSON.parse(m[0]); } catch(_) {} } }
+  return r || {verdict: raw.trim().slice(0,40), life: raw.trim()};
+}
+function renderPalm(rd){
+  $('pm-features').textContent = rd.features || '—';
+  $('pm-verdict').textContent = rd.verdict || '—';
+  $('pm-life').textContent = rd.life || '—';
+  $('pm-head').textContent = rd.head || '—';
+  $('pm-heart').textContent = rd.heart || '—';
+  $('pm-career').textContent = rd.career || '—';
+  $('pm-advice').textContent = rd.advice || '—';
+  $('res-palm').style.display = 'block';
+  $('res-palm').scrollIntoView({behavior:'smooth', block:'start'});
+}
+async function readPalm(){
+  hideErr('palm');
+  if (!palmB64) { showErr('palm', '请先拍照或选择一张手掌照片'); return; }
+  $('res-palm').style.display = 'none';
+  let cacheKey = '';
+  try {
+    cacheKey = 'palm:' + hand + ':' + await sha256(palmB64);
+    const hit = lsGet(cacheKey);
+    if (hit) { renderPalm(JSON.parse(hit)); return; }
+  } catch(_) {}
+  const btn = $('btn-palm'); btn.disabled = true;
+  let grant = null;
+  try {
+    const r = await fetch(API + '/use-shouxiang', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:getUserId()})});
+    if (r.status === 403) { btn.disabled = false; showErr('palm', '你的 1 次免费解读已用完'); return; }
+    if (r.status === 429) { btn.disabled = false; showErr('palm', '今天的免费名额已用完，请明天再来'); return; }
+    if (!r.ok) throw new Error('http ' + r.status);
+    grant = (await r.json()).grant;
+  } catch(e) { btn.disabled = false; showErr('palm', '网络错误，请重试'); return; }
+  $('ld-palm').style.display = 'block';
+  try {
+    const resp = await fetch(API + '/v1/messages', {method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','x-grant':grant || ''},
+      body: JSON.stringify({max_tokens:1500, temperature:0, system:PALM_SYSTEM,
+        messages:[{role:'user', content:[
+          {type:'image', source:{type:'base64', media_type:'image/jpeg', data:palmB64}},
+          {type:'text', text:palmPrompt(hand)}
+        ]}]})});
+    if (!resp.ok) throw new Error('claude ' + resp.status);
+    const data = await resp.json();
+    const raw = (data.content || []).find(b => b.type === 'text')?.text || '';
+    if (!raw.trim()) throw new Error('empty');
+    const rd = parsePalm(raw);
+    $('ld-palm').style.display = 'none';
+    try { if (cacheKey && rd.verdict && rd.life) lsSet(cacheKey, JSON.stringify(rd)); } catch(_) {}
+    renderPalm(rd);
+  } catch(e) {
+    $('ld-palm').style.display = 'none';
+    await refund(grant);
+    showErr('palm', '解读失败，本次次数已退还，请稍后重试（' + e.message + '）');
+  }
+  btn.disabled = false;
+}
+
+/* ═══════════ 奇门 ═══════════ */
+const ORDER = ['4','9','2','3','5','7','8','1','6'];
+const FLAG_NAME = {kong_wang:'空亡',yi_ma:'驿马',ji_xing:'击刑',geng:'庚',rumu_gan:'干入墓',rumu_star:'星入墓',rumu_gate:'门入墓',men_po:'门迫',pozhi:'迫制',star_fan_yin:'星反吟',gate_fan_yin:'门反吟',star_fu_yin:'星伏吟',gate_fu_yin:'门伏吟',gan_fan_yin:'干反吟',gan_fu_yin:'干伏吟'};
+(function(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  $('qm-when').value = d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+})();
+function renderPlate(pl){
+  const meta = $('qm-meta'); meta.innerHTML = '';
+  const add = (k, v) => { if (!v) return; const s = document.createElement('span'); s.textContent = k + ' '; const b = document.createElement('b'); b.textContent = v; s.appendChild(b); meta.appendChild(s); };
+  const z = pl.si_zhu || {};
+  add('四柱', [z.year, z.month, z.day, z.hour].filter(Boolean).join(' '));
+  if (pl.ju) add('局', (pl.ju.type||'') + (pl.ju.number||'') + '局 ' + (pl.ju.yuan||''));
+  if (pl.zhi_fu) add('值符', (pl.zhi_fu.star||'') + '落' + (pl.zhi_fu.palace||'') + '宫');
+  if (pl.zhi_shi) add('值使', (pl.zhi_shi.gate||'') + '落' + (pl.zhi_shi.palace||'') + '宫');
+  const grid = $('qm-grid'); grid.innerHTML = '';
+  ORDER.forEach(k => {
+    const p = (pl.palaces || {})[k] || {};
+    const c = document.createElement('div'); c.className = 'cell';
+    const line = (cls, txt) => { if (!txt) return; const d = document.createElement('div'); d.className = cls; d.textContent = txt; c.appendChild(d); };
+    line('pn', (p.name || (k + '宫')) + (p.direction ? ' · ' + p.direction : ''));
+    line('dei', p.deity); line('star', p.star); line('gate', p.gate);
+    line('gan', (p.tian_gan || '') + (p.di_gan ? ' / ' + p.di_gan : ''));
+    line('flag', (p.flags || []).map(f => FLAG_NAME[f] || f).join(' '));
+    grid.appendChild(c);
+  });
+}
+async function submitQimen(){
+  hideErr('qimen');
+  const question = $('qm-question').value.trim(), when = $('qm-when').value;
+  if (!question) { showErr('qimen', '请先写下你要问的事'); return; }
+  if (!when) { showErr('qimen', '请选择起局时间'); return; }
+  const t = when.replace('T', ' ').slice(0, 16);
+  const btn = $('btn-qimen'); btn.disabled = true;
+  $('ld-qimen').style.display = 'block'; $('res-qimen').style.display = 'none';
+  try {
+    const r = await fetch(API + '/qimen', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:getUserId(), t, question})});
+    const d = await r.json().catch(() => ({}));
+    $('ld-qimen').style.display = 'none'; btn.disabled = false;
+    if (r.status === 403 && d.error === 'limit_reached') { openPay('qimen'); return; }
+    if (!r.ok || !d.ok) { showErr('qimen', '解盘失败，本次次数已自动退还，请稍后重试' + (d.detail ? '（' + d.detail + '）' : '')); return; }
+    renderPlate(d.plate || {});
+    const rd = d.reading || {};
+    $('qm-verdict').textContent = rd.verdict || '—';
+    $('qm-analysis').textContent = rd.analysis || '—';
+    $('qm-direction').textContent = rd.direction || '—';
+    $('qm-advice').textContent = rd.advice || '—';
+    $('res-qimen').style.display = 'block';
+    $('res-qimen').scrollIntoView({behavior:'smooth', block:'start'});
+  } catch(e) {
+    $('ld-qimen').style.display = 'none'; btn.disabled = false;
+    showErr('qimen', '网络错误，请重试');
+  }
+}
+
+/* ═══════════ 付费弹窗（三个板块共用） ═══════════ */
+const PAY_QR = {bazi_basic:'qr_990.png', bazi_deep:'qr_1990.png', qimen:'qr_1990.png'};
+let _payPoll = null, _payTick = null, _payToken = 0;
+function _payStop(){ clearInterval(_payPoll); clearInterval(_payTick); _payPoll = _payTick = null; }
+function closePay(){ _payToken++; _payStop(); $('payOverlay').classList.remove('show'); }
+function _payShow(title, sub, tip, qr){
+  $('payTitle').textContent = title; $('paySub').textContent = sub || ''; $('payTip').textContent = tip || '';
+  const img = $('payQr');
+  if (qr) { img.src = QR_BASE + qr; img.style.display = 'block'; } else { img.style.display = 'none'; }
+}
+function _payDone(product){
+  fetch(API + '/check-usage', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:getUserId()})}).catch(() => {});
+  if (product === 'bazi_basic') startReading();
+  else if (product === 'bazi_deep') handleDeepUnlock();
+  else if (product === 'qimen') submitQimen();
+}
+async function openPay(product){
+  _payStop();
+  const token = ++_payToken;
+  $('payOverlay').classList.add('show');
+  _payShow('正在生成订单…', '', '', null);
+  let r, d;
+  try {
+    r = await fetch(API + '/create-order', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:getUserId(), product})});
+    d = await r.json().catch(() => ({}));
+  } catch(e) { if (token !== _payToken) return; _payShow('网络错误', '', '请关闭后重试', null); return; }
+  if (token !== _payToken) return;
+  if (r.status === 409) { _payShow('当前有人在付款', '', '请 ' + (d.retry_after || 30) + ' 秒后重试', null); return; }
+  if (r.status === 400 && d.error === 'not_needed') { closePay(); _payDone(product); return; }
+  if (!r.ok) { _payShow('下单失败', '', String(d.error || r.status), null); return; }
+  const orderId = d.orderId, expiresAt = d.expires_at;
+  _payShow('请支付 ¥' + (d.amount_cents / 100).toFixed(2), '', '请按此金额准确支付，到账后自动继续，请勿关闭页面', PAY_QR[product]);
+  const tick = () => {
+    const left = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+    $('paySub').textContent = '10 分钟内有效 · 剩余 ' + String(Math.floor(left/60)).padStart(2,'0') + ':' + String(left%60).padStart(2,'0');
+  };
+  tick(); _payTick = setInterval(tick, 1000);
+  _payPoll = setInterval(async () => {
+    try {
+      const sr = await fetch(API + '/order-status?id=' + encodeURIComponent(orderId));
+      const sd = await sr.json();
+      if (token !== _payToken) return;
+      if (sd.status === 'paid') { closePay(); _payDone(product); }
+      else if (sd.status === 'expired') {
+        _payStop(); _payShow('订单已过期', '', '正在重新下单…', null);
+        setTimeout(() => { if (token === _payToken) openPay(product); }, 1500);
+      }
+    } catch(_) {}
+  }, 3000);
+}
+
+/* 进入页面时检查一次额度（与原站一致） */
+fetch(API + '/check-usage', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:getUserId()})}).catch(() => {});
+</script>
+</body>
+</html>
