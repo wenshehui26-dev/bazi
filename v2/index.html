@@ -389,6 +389,27 @@ const $ = id => document.getElementById(id);
 const API = 'https://api.yizhige.top';
 const CLAUDE_PROXY = API + '/v1/messages';
 const QR_BASE = 'https://wenshehui26-dev.github.io/bazi/';
+// 宽松 JSON 修复：AI 偶尔会在字符串内容里混用英文引号，导致 JSON.parse 失败。
+// 逐字符扫描，在字符串值内部遇到的引号，只有当它后面（跳过空白）紧跟 , 或 } 或 : 才当作真正的结束引号，否则转义为内容。
+function repairJson(raw){
+  let out = '', inStr = false, i = 0;
+  while (i < raw.length) {
+    const ch = raw[i];
+    if (inStr) {
+      if (ch === '\\') { out += ch + (raw[i+1] || ''); i += 2; continue; }
+      if (ch === '"') {
+        let j = i + 1; while (j < raw.length && /\s/.test(raw[j])) j++;
+        const nxt = raw[j];
+        if (nxt === ',' || nxt === '}' || nxt === ':' || j >= raw.length) { inStr = false; out += ch; i++; continue; }
+        out += '\\"'; i++; continue;
+      }
+      out += ch; i++; continue;
+    }
+    if (ch === '"') { inStr = true; out += ch; i++; continue; }
+    out += ch; i++;
+  }
+  return out;
+}
 // 注意：排盘 Key 与原站一致，写在前端可被看到。上线前建议改由 Worker 代为调用。
 const YUANFENJU_KEY = 'SMrRNpuFo4ugVIKBNFSv3E8MF';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -564,7 +585,11 @@ async function callClaude(grant, pd, c){
   const j = await r.json();
   const raw = (j.content || []).find(b => b.type === 'text')?.text || '';
   try { return JSON.parse(raw.replace(/```json|```/g, '').trim()); }
-  catch(_) { const m = raw.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw new Error('解析失败，请重试'); }
+  catch(_) {
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (m) { try { return JSON.parse(m[0]); } catch(_2) { try { return JSON.parse(repairJson(m[0])); } catch(_3) {} } }
+    throw new Error('解析失败，请重试');
+  }
 }
 
 /* 合盘/复合：两份排盘数据一起交给 AI，产出契合度描述（不生成伪精确的匹配分数） */
@@ -589,7 +614,7 @@ async function callClaudeHepan(grant, pdA, pdB, c, nameA, nameB){
   try { return JSON.parse(raw.replace(/```json|```/g, '').trim()); }
   catch(_) {
     const m = raw.match(/\{[\s\S]*\}/);
-    if (m) { try { return JSON.parse(m[0]); } catch(_2) { try { return JSON.parse(m[0].replace(/\r?\n/g, '\\n')); } catch(_3) {} } }
+    if (m) { try { return JSON.parse(m[0]); } catch(_2) { try { return JSON.parse(m[0].replace(/\r?\n/g, '\\n')); } catch(_3) { try { return JSON.parse(repairJson(m[0])); } catch(_4) {} } } }
     throw new Error('解析失败，请重试');
   }
 }
