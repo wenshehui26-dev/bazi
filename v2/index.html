@@ -578,8 +578,8 @@ async function callClaudeHepan(grant, pdA, pdB, c, nameA, nameB){
   const isFuhe = c.key === 'fuhe';
   const user = '请根据以下两人的八字排盘数据，进行' + c.name + '解读（' + c.desc + '）。\n\n【两人排盘数据】\n' + JSON.stringify(data, null, 2) +
     (isFuhe
-      ? '\n\n【输出格式】直接输出JSON，不要markdown代码块：{"verdict":"总评一句话40字内","chemistry":"两人性格互动与吸引力来源100字内","breakup_pattern":"分开的性格根源与相处模式100字内，不编造具体事件，只说性格互动规律","reunion_window":"复合的可能性与时机条件80字内","risks":"若复合需注意的风险80字内","advice":"建议60字内"}'
-      : '\n\n【输出格式】直接输出JSON，不要markdown代码块：{"verdict":"总评一句话40字内","chemistry":"两人性格互动与吸引力来源100字内","strengths":"两人相处的优势与互补之处100字内","frictions":"需要磨合的地方100字内","timing":"感情发展的关键时间节点80字内","advice":"建议60字内"}');
+      ? '\n\n【输出格式】直接输出JSON，不要markdown代码块，字符串内部不要出现英文双引号（强调请用「」）：{"verdict":"总评一句话40字内","chemistry":"两人性格互动与吸引力来源100字内","breakup_pattern":"分开的性格根源与相处模式100字内，不编造具体事件，只说性格互动规律","reunion_window":"复合的可能性与时机条件80字内","risks":"若复合需注意的风险80字内","advice":"建议60字内"}'
+      : '\n\n【输出格式】直接输出JSON，不要markdown代码块，字符串内部不要出现英文双引号（强调请用「」）：{"verdict":"总评一句话40字内","chemistry":"两人性格互动与吸引力来源100字内","strengths":"两人相处的优势与互补之处100字内","frictions":"需要磨合的地方100字内","timing":"感情发展的关键时间节点80字内","advice":"建议60字内"}');
   const r = await fetch(CLAUDE_PROXY, {method:'POST',
     headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','x-grant':grant || ''},
     body: JSON.stringify({model:'claude-sonnet-4-6', max_tokens:1500, temperature:.3, system:BAZI_SYSTEM_PROMPT, messages:[{role:'user', content:user}]})});
@@ -587,7 +587,11 @@ async function callClaudeHepan(grant, pdA, pdB, c, nameA, nameB){
   const j = await r.json();
   const raw = (j.content || []).find(b => b.type === 'text')?.text || '';
   try { return JSON.parse(raw.replace(/```json|```/g, '').trim()); }
-  catch(_) { const m = raw.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw new Error('解析失败，请重试'); }
+  catch(_) {
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (m) { try { return JSON.parse(m[0]); } catch(_2) { try { return JSON.parse(m[0].replace(/\r?\n/g, '\\n')); } catch(_3) {} } }
+    throw new Error('解析失败，请重试');
+  }
 }
 
 function renderSizhu(pd){
