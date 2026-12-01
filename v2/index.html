@@ -11,18 +11,41 @@ html,body{background:var(--ink);color:var(--text);font-family:-apple-system,'Pin
 body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(160,110,20,.16),transparent 65%);pointer-events:none;z-index:0}
 .app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 1rem 3rem}
 
-/* ── 2.5D 舞台 ── */
-.stage{position:relative;height:200px;margin-top:.8rem;perspective:900px}
-.stage-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s ease}
-.layer{position:absolute;inset:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .35s ease}
-.l-back{background:radial-gradient(circle at 50% 38%,rgba(196,146,42,.24),transparent 66%);transform:translateZ(-80px) scale(1.15)}
-.l-mid{border:.5px solid var(--border);background:linear-gradient(160deg,rgba(28,28,44,.92),rgba(14,14,24,.75));box-shadow:0 22px 40px rgba(0,0,0,.55)}
-.l-front{transform:translateZ(60px);pointer-events:none}
-.orbit{position:absolute;width:280px;height:280px;border-radius:50%;border:.5px dashed rgba(196,146,42,.2);left:50%;top:50%;margin:-140px 0 0 -140px;transform:rotateX(68deg);animation:spin 22s linear infinite;transform-style:preserve-3d}
-@keyframes spin{to{transform:rotateX(68deg) rotateZ(360deg)}}
-.seal{width:76px;height:76px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-size:28px;color:var(--gold-light);box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 26px rgba(196,146,42,.16);background:var(--shade)}
-.title{font-family:'Noto Serif SC',serif;font-size:1.75rem;letter-spacing:.22em;color:var(--gold-light);margin-top:.7rem}
-.sub{font-size:.68rem;letter-spacing:.26em;color:var(--muted);margin-top:.3rem}
+/* ── 顶部小标题 ── */
+.brand{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:1rem 0 .6rem}
+.brand .seal{width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-size:14px;color:var(--gold-light);background:var(--shade)}
+.brand .title{font-family:'Noto Serif SC',serif;font-size:1.05rem;letter-spacing:.2em;color:var(--gold-light)}
+
+/* ── 轮播：2.5D 景深卡片 ── */
+.carousel{position:relative;height:230px;perspective:1000px;margin-bottom:1.2rem}
+.carousel-track{position:relative;width:100%;height:100%}
+.c-slide{position:absolute;inset:0;border-radius:20px;border:.5px solid var(--border);background:linear-gradient(160deg,rgba(28,28,44,.95),rgba(14,14,24,.85));box-shadow:0 20px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;transition:transform .4s ease,opacity .4s ease;opacity:0;pointer-events:none}
+.c-slide.active{opacity:1;pointer-events:auto;transform:translateZ(0) scale(1)}
+.c-slide.prev{opacity:.35;transform:translateX(-86%) translateZ(-120px) scale(.86)}
+.c-slide.next{opacity:.35;transform:translateX(86%) translateZ(-120px) scale(.86)}
+.c-tag{font-size:.65rem;letter-spacing:.2em;color:var(--gold);margin-bottom:.6rem}
+.c-title{font-family:'Noto Serif SC',serif;font-size:1.3rem;color:var(--gold-light);margin-bottom:.5rem;letter-spacing:.08em}
+.c-desc{font-size:.8rem;color:var(--muted);line-height:1.7;max-width:280px}
+.c-dots{display:flex;gap:.4rem;justify-content:center;margin-top:.7rem}
+.c-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer}
+.c-dot.on{background:var(--gold-light);width:16px;border-radius:3px;transition:width .25s}
+
+/* ── 服务卡片网格（首页入口） ── */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.2rem}
+.svc-grid .svc-card:first-child{grid-column:1 / -1}
+.svc-card{background:var(--card);border:.5px solid var(--border);border-radius:16px;padding:1.1rem;cursor:pointer;box-shadow:0 3px 0 var(--shade),0 10px 24px rgba(0,0,0,.4);transition:transform .2s}
+.svc-card:active{transform:scale(.97)}
+.svc-icon{font-size:1.6rem;margin-bottom:.5rem}
+.svc-name{font-family:'Noto Serif SC',serif;font-size:1.05rem;color:var(--gold-light);margin-bottom:.3rem;letter-spacing:.06em}
+.svc-desc{font-size:.76rem;color:var(--muted);line-height:1.6}
+.svc-tag{display:inline-block;margin-top:.5rem;font-size:.65rem;color:var(--gold);border:.5px solid var(--border2);border-radius:10px;padding:.15rem .5rem}
+
+/* ── 底部导航 ── */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;background:rgba(10,10,16,.92);backdrop-filter:blur(10px);border-top:.5px solid var(--border);padding:.5rem 0 calc(.5rem + env(safe-area-inset-bottom))}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:.2rem;background:none;border:none;color:var(--muted);font-family:inherit;font-size:.68rem;cursor:pointer;padding:.3rem 0}
+.bn-item .bn-ic{font-size:1.05rem}
+.bn-item.on{color:var(--gold-light)}
+.app{padding-bottom:5rem}
 
 /* ── 顶部导航：立体按钮 ── */
 .nav{display:flex;gap:.6rem;justify-content:center;margin:.8rem 0 1rem}
@@ -139,29 +162,44 @@ textarea.in{resize:none;height:84px;line-height:1.6}
 <body>
 <div class="app">
 
-  <!-- 2.5D 舞台 -->
-  <header class="stage" id="stage">
-    <div class="stage-inner" id="stageInner">
-      <div class="orbit"></div>
-      <div class="layer l-back" id="lBack"></div>
-      <div class="layer l-mid"></div>
-      <div class="layer l-front" id="lFront">
-        <div class="seal">易</div>
-        <div class="title">易 知 阁</div>
-        <div class="sub">AI · 命局 · 掌纹 · 奇门</div>
+  <div class="brand"><div class="seal">易</div><div class="title">易 知 阁</div></div>
+
+  <!-- ════════ 首页：轮播 + 服务入口 ════════ -->
+  <section class="panel on" id="panel-home">
+    <div class="carousel" id="carousel">
+      <div class="carousel-track" id="carouselTrack"></div>
+    </div>
+    <div class="c-dots" id="carouselDots"></div>
+
+    <div class="svc-grid">
+      <div class="svc-card" onclick="showPanel('bazi')">
+        <div class="svc-icon">✦</div>
+        <div class="svc-name">命局 · 八字深解</div>
+        <div class="svc-desc">输入出生信息，AI 结合四柱八字给出命格、五行、事业财运与感情的深度解读。</div>
+        <div class="svc-tag">¥9.9 起</div>
+      </div>
+      <div class="svc-card" onclick="showPanel('palm')">
+        <div class="svc-icon">🖐</div>
+        <div class="svc-name">掌纹</div>
+        <div class="svc-desc">拍一张手掌照片，AI 依据生命线、智慧线、感情线的实际形态解读。</div>
+        <div class="svc-tag">每人免费 1 次</div>
+      </div>
+      <div class="svc-card" onclick="showPanel('qimen')">
+        <div class="svc-icon">☯</div>
+        <div class="svc-name">奇门遁甲</div>
+        <div class="svc-desc">写下你要问的一件事，AI 起局解盘，给出结论、方位与行动建议。</div>
+        <div class="svc-tag">¥19.9 / 次</div>
       </div>
     </div>
-  </header>
 
-  <!-- 顶部三个板块 -->
-  <nav class="nav">
-    <button class="nav-btn on" data-panel="bazi" onclick="showPanel('bazi')">命局</button>
-    <button class="nav-btn" data-panel="palm" onclick="showPanel('palm')">掌纹</button>
-    <button class="nav-btn" data-panel="qimen" onclick="showPanel('qimen')">奇门</button>
-  </nav>
+    <div class="card" style="text-align:center">
+      <div class="lbl" style="margin-bottom:.4rem">关于解读</div>
+      <div class="sec-b" style="font-size:.78rem;color:var(--muted)">所有解读均依据传统命理学与 AI 推演，仅供娱乐参考，请理性看待。</div>
+    </div>
+  </section>
 
   <!-- ════════ 命局 ════════ -->
-  <section class="panel on" id="panel-bazi">
+  <section class="panel" id="panel-bazi">
     <div class="chips" id="chips"></div>
     <div class="cat-desc" id="catDesc"></div>
 
@@ -299,6 +337,14 @@ textarea.in{resize:none;height:84px;line-height:1.6}
   <div class="foot">易知阁 · AI 命理 · Powered by Claude<br>解读结果依据传统命理学，仅供娱乐参考，请理性看待</div>
 </div>
 
+<!-- 底部导航 -->
+<nav class="bottom-nav">
+  <button class="bn-item on" data-panel="home" onclick="showPanel('home')"><span class="bn-ic">⌂</span>首页</button>
+  <button class="bn-item" data-panel="bazi" onclick="showPanel('bazi')"><span class="bn-ic">✦</span>命局</button>
+  <button class="bn-item" data-panel="palm" onclick="showPanel('palm')"><span class="bn-ic">🖐</span>掌纹</button>
+  <button class="bn-item" data-panel="qimen" onclick="showPanel('qimen')"><span class="bn-ic">☯</span>奇门</button>
+</nav>
+
 <!-- 付费弹窗（三个板块共用） -->
 <div class="pay-overlay" id="payOverlay">
   <div class="pay-box">
@@ -340,29 +386,53 @@ async function copyText(text){
   }
 }
 
-/* ═══════════ 2.5D 视差 ═══════════ */
-const stage = $('stage'), stageInner = $('stageInner');
-function tilt(x, y){
-  const r = stage.getBoundingClientRect();
-  const px = (x - r.left) / r.width - .5, py = (y - r.top) / r.height - .5;
-  stageInner.style.transform = `rotateX(${-py*14}deg) rotateY(${px*18}deg)`;
-  $('lBack').style.transform = `translateZ(-80px) scale(1.15) translate(${-px*14}px,${-py*10}px)`;
-  $('lFront').style.transform = `translateZ(60px) translate(${px*8}px,${py*6}px)`;
+/* ═══════════ 首页轮播（2.5D 景深，参考站式卡片滑动） ═══════════ */
+const SLIDES = [
+  {tag:'命局 · 综合', title:'八字深解', desc:'四柱、五行、事业、财运、感情与大运，一次看全。'},
+  {tag:'命局 · 恋爱', title:'感情与姻缘', desc:'感情特质、姻缘时机与相处模式。'},
+  {tag:'命局 · 财运', title:'财富密码', desc:'财运结构、适合的赚钱方式与关键节点。'},
+  {tag:'命局 · 婚姻家庭', title:'婚姻与家庭', desc:'婚姻走向、家庭缘分与相处要点。'},
+  {tag:'掌纹', title:'AI 手相解读', desc:'生命线、智慧线、感情线的实际形态解读。'},
+  {tag:'奇门遁甲', title:'起局解盘', desc:'写下你要问的一件事，AI 给出结论与行动建议。'},
+];
+let slideIdx = 0, slideTimer = null;
+function renderCarousel(){
+  const track = $('carouselTrack'), dots = $('carouselDots');
+  track.innerHTML = SLIDES.map((s,i) => `<div class="c-slide" data-i="${i}"><div class="c-tag">${esc(s.tag)}</div><div class="c-title">${esc(s.title)}</div><div class="c-desc">${esc(s.desc)}</div></div>`).join('');
+  dots.innerHTML = SLIDES.map((_,i) => `<div class="c-dot" data-i="${i}" onclick="gotoSlide(${i})"></div>`).join('');
+  layoutCarousel();
 }
-function untilt(){ stageInner.style.transform = ''; $('lBack').style.transform = ''; $('lFront').style.transform = ''; }
-stage.addEventListener('mousemove', e => tilt(e.clientX, e.clientY));
-stage.addEventListener('mouseleave', untilt);
-stage.addEventListener('touchmove', e => { const t = e.touches[0]; tilt(t.clientX, t.clientY); }, {passive:true});
-window.addEventListener('deviceorientation', e => {
-  if (e.gamma == null) return;
-  stageInner.style.transform = `rotateX(${clamp(e.beta-45,-12,12)*-.5}deg) rotateY(${clamp(e.gamma,-15,15)*.6}deg)`;
-});
+function layoutCarousel(){
+  document.querySelectorAll('.c-slide').forEach(el => {
+    const i = Number(el.dataset.i);
+    const diff = (i - slideIdx + SLIDES.length) % SLIDES.length;
+    el.classList.remove('active','prev','next');
+    if (diff === 0) el.classList.add('active');
+    else if (diff === 1) el.classList.add('next');
+    else if (diff === SLIDES.length - 1) el.classList.add('prev');
+  });
+  document.querySelectorAll('.c-dot').forEach(el => el.classList.toggle('on', Number(el.dataset.i) === slideIdx));
+}
+function gotoSlide(i){ slideIdx = ((i % SLIDES.length) + SLIDES.length) % SLIDES.length; layoutCarousel(); restartAutoplay(); }
+function restartAutoplay(){ clearInterval(slideTimer); slideTimer = setInterval(() => gotoSlide(slideIdx + 1), 4200); }
+renderCarousel();
+restartAutoplay();
+// 轻触左右切换
+(function(){
+  const el = $('carousel'); let sx = 0;
+  el.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
+  el.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 40) gotoSlide(slideIdx + (dx < 0 ? 1 : -1));
+  }, {passive:true});
+})();
 
 /* ═══════════ 板块切换 ═══════════ */
 function showPanel(id){
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'panel-' + id));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.panel === id));
-  window.scrollTo({top: stage.offsetHeight > 0 ? 0 : 0, behavior: 'smooth'});
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.toggle('on', b.dataset.panel === id));
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  if (id === 'home') restartAutoplay(); else clearInterval(slideTimer);
 }
 
 /* ═══════════ 命局：分类 ═══════════ */
