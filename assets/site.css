@@ -31,7 +31,7 @@ button { color: inherit; }
 .header-cta span { padding-left: 6px; }
 .topic-nav { display: flex; gap: 2px; height: 42px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 0 12px; white-space: nowrap; position: fixed; top: 52px; left: 50%; transform: translateX(-50%); width: min(100%, var(--column)); z-index: 30; background: #101828ed; backdrop-filter: blur(16px); }
 .topic-nav::-webkit-scrollbar, .card-track::-webkit-scrollbar, .featured-track::-webkit-scrollbar { display: none; }
-.topic-nav a { height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0 11px; color: #ffffff99; font-size: 13px; border-radius: 999px; }
+.topic-nav a { height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; color: #ffffff99; font-size: 15px; font-weight: 600; border-radius: 999px; transition: color 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms cubic-bezier(0.4,0,0.2,1); }
 .topic-nav a.active { color: var(--gold); background: #ffffff1a; }
 .home-main { padding: 94px 16px 0; }
 .hero-section { position: relative; width: 100%; padding-top: 8px; margin-bottom: 34px; }
@@ -43,7 +43,8 @@ button { color: inherit; }
 .gold-button { border: 0; display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 42px; padding: 0 16px; border-radius: 9999px; background: var(--gold); color: #2a1a05; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 7px 24px #ffbc0024; }
 .gold-button:hover { filter: brightness(1.05); transform: translateY(-1px); }
 .featured-track { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 30px; scroll-snap-type: x mandatory; }
-.featured-card { flex: 0 0 383px; width: 383px; height: 559px; position: relative; isolation: isolate; overflow: hidden; scroll-snap-align: start; border-radius: 16px; background: linear-gradient(155deg,#26354d,#131c2c 60%,#0f172b); border: 1px solid #ffffff0d; padding: 18px; }
+.featured-card { flex: 0 0 383px; width: 383px; height: 559px; position: relative; isolation: isolate; overflow: hidden; scroll-snap-align: start; border-radius: 16px; background: linear-gradient(155deg,#26354d,#131c2c 60%,#0f172b); border: 1px solid #ffffff0d; padding: 18px; transition: transform 300ms cubic-bezier(0.4,0,0.2,1), opacity 300ms cubic-bezier(0.4,0,0.2,1); }
+.featured-card:not(.is-active) { transform: scaleY(0.9); opacity: 0.4; }
 .featured-card::after { content: ""; position: absolute; z-index: -1; width: 260px; height: 260px; border-radius: 50%; top: -85px; right: -40px; background: radial-gradient(circle at 35% 35%,#ffd23055,transparent 65%); filter: blur(2px); }
 .featured-two { background: linear-gradient(145deg,#392433,#1c1b2c 64%,#101828); }
 .featured-three { background: linear-gradient(145deg,#183c3b,#162b38 50%,#101828); }
@@ -74,7 +75,8 @@ button { color: inherit; }
 .section-heading h2 { margin: 3px 0 0; font-size: 18px; line-height: 1.45; color: var(--paper); font-weight: 600; letter-spacing: -.02em; }
 .round-arrow { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: #ffffff0a; color: #ffffffb3; font-size: 18px; cursor: pointer; }
 .card-track { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 10px; scrollbar-width: none; scroll-snap-type: x mandatory; }
-.service-card { position: relative; flex: 0 0 240px; width: 240px; height: 360px; overflow: hidden; text-align: left; border: 1px solid #ffffff14; border-radius: var(--radius-card); background: linear-gradient(160deg,#27374a,#182333 65%,#131c2a); cursor: pointer; scroll-snap-align: start; padding: 16px; }
+.service-card { position: relative; flex: 0 0 240px; width: 240px; height: 360px; overflow: hidden; text-align: left; border: 1px solid #ffffff14; border-radius: var(--radius-card); background: linear-gradient(160deg,#27374a,#182333 65%,#131c2a); cursor: pointer; scroll-snap-align: start; padding: 16px; transition: transform 150ms cubic-bezier(0.4,0,0.2,1); }
+.service-card:hover { transform: scale(1.02); }
 .service-card::before { content: ""; position: absolute; width: 200px; height: 200px; top: 43px; left: 20px; border-radius: 50%; background: radial-gradient(circle,#e5b5452c,transparent 68%); }
 .service-card::after { content: ""; position: absolute; width: 170px; height: 200px; top: 50px; left: 34px; border: 1px solid #ffdc8040; border-radius: 50%; transform: rotate(35deg) scaleY(.65); }
 .tone-blue { background: linear-gradient(155deg,#293b54,#182433 65%,#121a27); }.tone-blue::before { background: radial-gradient(circle,#9ac6e22b,transparent 70%); }.tone-blue::after { border-color: #9ac6e23b; }

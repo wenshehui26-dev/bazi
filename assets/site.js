@@ -194,3 +194,48 @@ if (supportForm) supportForm.addEventListener('submit', event => {
 const today = new Date();
 const dateField = birthForm?.elements.namedItem('birthDate');
 if (dateField) dateField.max = today.toISOString().slice(0, 10);
+
+
+// Hero carousel active-card highlight (dim/scale inactive cards, matches reference site)
+(() => {
+  const track = document.querySelector('.featured-track');
+  if (!track) return;
+  const cards = [...track.querySelectorAll('.featured-card')];
+  if (!cards.length) return;
+  cards[0].classList.add('is-active');
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    let best = null;
+    for (const entry of entries) {
+      if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
+    }
+    if (best && best.intersectionRatio > 0.5) {
+      cards.forEach(c => c.classList.toggle('is-active', c === best.target));
+    }
+  }, { root: track, threshold: [0.25, 0.5, 0.75, 0.9] });
+  cards.forEach(c => io.observe(c));
+})();
+
+// Hero carousel autoplay (interval matches reference site's measured ~6.25s cadence)
+(() => {
+  const track = document.querySelector('.featured-track');
+  if (!track) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let paused = false;
+  let resumeTimer = null;
+  const pause = () => {
+    paused = true;
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => { paused = false; }, 4000);
+  };
+  track.addEventListener('pointerdown', pause);
+  track.addEventListener('wheel', pause, { passive: true });
+  setInterval(() => {
+    if (paused || document.hidden) return;
+    const card = track.querySelector('.featured-card');
+    if (!card) return;
+    const step = card.getBoundingClientRect().width + 4;
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step, behavior: 'smooth' });
+  }, 6250);
+})();
