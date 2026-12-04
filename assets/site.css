@@ -53,8 +53,8 @@ button { color: inherit; }
 .orbit { position: absolute; z-index: -1; border: 1px solid #f4d68545; border-radius: 50%; width: 210px; height: 210px; right: 30px; top: 44px; transform: rotate(-24deg) scaleY(.42); }
 .orbit-b { transform: rotate(65deg) scaleY(.4); width: 252px; height: 252px; right: 12px; top: 24px; }
 .feature-copy { position: absolute; left: 20px; right: 20px; bottom: 24px; }
-.feature-copy > span { color: var(--gold); font-size: 11px; letter-spacing: .06em; }
-.feature-copy h2 { font-family: "Noto Serif TC",serif; font-size: 24px; line-height: 1.5; letter-spacing: .04em; margin: 9px 0 7px; font-weight: 500; }
+.feature-copy > span { color: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: .08em; }
+.feature-copy h2 { font-family: "Noto Serif TC",serif; font-size: 25px; line-height: 1.4; letter-spacing: .03em; margin: 9px 0 7px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,.55); }
 .feature-copy p { margin: 0; color: #ffffff99; font-size: 12px; line-height: 1.7; }
 .moon-art { position: absolute; width: 180px; height: 180px; top: 50px; right: 35px; border: 1px solid #f6c6d355; border-radius: 50%; display: grid; place-items: center; color: #ffe4ef5c; font-family: serif; font-size: 74px; }
 .moon-art i { position: absolute; width: 105px; height: 105px; border-radius: 50%; background: linear-gradient(135deg,#fbd7cc,#ab7189 75%); opacity: .8; box-shadow: 0 0 50px #e79ebc50; }
@@ -89,7 +89,7 @@ button { color: inherit; }
 .service-art b { position: absolute; top: 16px; right: 45px; font-weight: 400; color: #fff4cb; font-size: 19px; }
 .service-art em { position: absolute; inset: 13px 35px; border: 1px solid #ffffff29; border-radius: 50%; transform: rotate(30deg) scaleY(.55); }
 .service-copy { position: absolute; left: 16px; right: 16px; bottom: 20px; display: flex; flex-direction: column; gap: 7px; }
-.service-copy small { color: var(--gold); font-size: 11px; }.service-copy strong { font-family: "Noto Serif TC",serif; font-size: 18px; font-weight: 500; }.service-copy > span { color: #ffffff99; font-size: 12px; line-height: 1.6; }
+.service-copy small { color: var(--gold); font-size: 11px; }.service-copy strong { font-family: "Noto Serif TC",serif; font-size: 18px; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,.5); }.service-copy > span { color: #ffffff99; font-size: 12px; line-height: 1.6; }
 .service-arrow { position: absolute; right: 16px; top: 15px; color: #ffffffb0; font-size: 17px; }
 .rank-section { margin-bottom: 42px; }.rank-list { display: flex; flex-direction: column; gap: 8px; }
 .rank-row { min-height: 92px; width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #ffffff0d; background: #ffffff08; border-radius: 14px; text-align: left; cursor: pointer; }
@@ -197,7 +197,11 @@ body.login-page { min-height: 100vh; background: #fff; color: #111; color-scheme
    对话框加金色双层描边与角花装饰，呼应参考素材的引导式对话氛围 */
 .dialog-scene {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 50%;
+  width: min(100%, var(--column));
+  height: min(60%, 420px);
+  transform: translateX(-50%);
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
@@ -267,4 +271,194 @@ body.login-page { min-height: 100vh; background: #fff; color: #111; color-scheme
 .birth-dialog.has-ornament::after { bottom: 9px; right: 9px; border-left: 0; border-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   .dialog-rain, .dialog-lantern, .dialog-host { animation: none; }
+}
+
+/* 出生资料分步对话：一次只问一句，像角色在陪聊而不是填表单 */
+.guided-form { display: flex; flex-direction: column; gap: 14px; }
+.guided-form[hidden] { display: none; }
+.dialog-progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 4px; }
+.dialog-progress i { width: 18px; height: 3px; border-radius: 2px; background: #ffffff22; transition: background-color 200ms ease; }
+.dialog-progress i.is-active { background: var(--gold); }
+.dialog-progress i.is-done { background: #ffffff55; }
+.dialog-step { display: flex; flex-direction: column; gap: 10px; animation: dialog-step-in 250ms ease; }
+.dialog-step[hidden] { display: none; }
+@keyframes dialog-step-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.dialog-say {
+  position: relative;
+  margin: 0 0 2px;
+  padding: 10px 14px;
+  border-radius: 14px 14px 14px 4px;
+  background: #ffffff10;
+  border: 1px solid #ffffff14;
+  color: var(--paper);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog-step { animation: none; }
+}
+
+/* ===== 视觉小说式出生资料对话（取代原有居中小卡片表单）===== */
+.vn-overlay {
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+  background: #000;
+}
+.vn-overlay.open { display: flex; flex-direction: column; }
+.vn-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: 12px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #00000066;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.vn-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #05070c;
+}
+.vn-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  animation: vn-host-breathe 4.5s ease-in-out infinite;
+}
+@keyframes vn-host-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.vn-stage .dialog-rain { position: absolute; inset: -20% -10% -10% -10%; background-image: repeating-linear-gradient(100deg, transparent 0px, transparent 2px, rgba(255,255,255,.14) 3px, transparent 5px); background-size: 3px 160px; opacity: .4; animation: dialog-rain-fall 0.7s linear infinite; z-index: 1; }
+.vn-stage .dialog-lantern { position: absolute; width: 160px; height: 160px; border-radius: 50%; top: 6%; right: 8%; background: radial-gradient(circle, rgba(255,186,64,.4), transparent 70%); filter: blur(3px); animation: dialog-lantern-glow 3.2s ease-in-out infinite; z-index: 1; }
+.vn-textbox {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: 18px 18px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  background: linear-gradient(180deg, #0d1220f2, #0a0d16);
+  border-top: 1px solid rgba(255,210,48,.35);
+  box-shadow: 0 -16px 40px #00000080;
+}
+.vn-progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; }
+.vn-progress[hidden] { display: none; }
+.vn-progress i { width: 18px; height: 3px; border-radius: 2px; background: #ffffff22; transition: background-color 200ms ease; }
+.vn-progress i.is-active { background: var(--gold); }
+.vn-progress i.is-done { background: #ffffff55; }
+.vn-say {
+  margin: 0 0 14px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--paper);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 48px;
+}
+.vn-input { margin-bottom: 14px; }
+.vn-input input, .vn-input select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(16,24,40,.9);
+  color: var(--paper);
+  font-size: 15px;
+}
+.vn-next {
+  position: absolute;
+  right: 18px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #2a1a05;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(255,210,48,.35);
+  transition: transform 150ms ease;
+}
+.vn-next:active { transform: scale(.92); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+@media (prefers-reduced-motion: reduce) {
+  .vn-host { animation: none; }
+}
+
+/* ===== 开场叙事 + 卷轴风描边（视觉小说对话的升级）===== */
+.vn-skip {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: 12px;
+  z-index: 5;
+  padding: 6px 12px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 999px;
+  background: #00000055;
+  color: #ffffffcc;
+  font-size: 12px;
+  cursor: pointer;
+}
+.vn-textbox {
+  position: relative;
+  border-image-slice: 1;
+}
+.vn-textbox::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(255,210,48,.5);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.vn-textbox::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  pointer-events: none;
+}
+.vn-intro {
+  position: relative;
+  min-height: 70px;
+  padding-right: 54px;
+}
+.vn-intro-line {
+  margin: 0 0 8px;
+  color: var(--paper);
+  font-size: 16px;
+  line-height: 1.6;
+  animation: dialog-step-in 300ms ease;
+}
+.vn-intro-next {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vn-intro-line { animation: none; }
 }
