@@ -109,6 +109,7 @@
   };
 
   const onOpen = () => {
+    if (document.body.dataset.birthMode === 'match') return; // 合盘模式由 vn-match.js 接管
     if (!intro.hidden) {
       const line = introLines.find(l => !l.hidden);
       if (!reduce) {
@@ -255,4 +256,7 @@
     new MutationObserver(sync).observe(result, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
     sync();
   }
+
+  // 给 vn-match.js（合盘两人填表）复用：逐字台词、语音、补全
+  window.VN = { type, finish, stop: stopTyping, speaker, typing: () => typingEl, reduce };
 })();
