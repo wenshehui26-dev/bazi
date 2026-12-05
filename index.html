@@ -14,7 +14,12 @@
   <meta property="og:title" content="易知阁｜八字、爱情运、财运与合盘">
   <meta property="og:description" content="以温柔、清晰的方式阅读你的八字命盘与人生节奏。">
   <link rel="stylesheet" href="./assets/site.css">
+  <link rel="stylesheet" href="./assets/extra.css">
+  <link rel="stylesheet" href="./assets/vn-enhance.css">
+  <link rel="stylesheet" href="./assets/vn-clips.css">
   <script src="./assets/site.js" defer></script>
+  <script src="./assets/vn-enhance.js" defer></script>
+  <script src="./assets/vn-clips.js" defer></script>
 </head>
 <body class="home-page">
   <div class="app-shell">
@@ -78,6 +83,8 @@
       <small>© 2026 易知阁体验版</small>
     </footer>
 
+    <div class="fab-wrap"><a class="fab-fortune" href="./jiaobei-tw/" aria-label="今日运势"><span class="fab-ico" aria-hidden="true">✦</span><span>今日运势</span></a></div>
+
     <nav class="bottom-nav" aria-label="主要功能">
       <a class="bottom-item selected" href="./" aria-current="page"><span class="nav-icon">⌂</span><span>首页</span></a>
       <button class="bottom-item" type="button" data-open-chat><span class="nav-icon">✧</span><span>提问</span></button>
@@ -139,7 +146,7 @@
     </section>
   </div>
 
-  <aside class="support-panel" id="support-panel" aria-label="客服中心">
+  <aside class="support-panel" id="support-panel" aria-label="客服中心" hidden>
     <div class="support-head"><span class="support-avatar">✦</span><div><strong>易知阁客服中心</strong><small>通常很快就会回复</small></div><button type="button" class="support-close" data-close-chat aria-label="关闭客服">×</button></div>
     <div class="support-content"><p class="support-question">有什么可以帮助你？</p><p class="muted">请先选择问题类型。</p>
       <div class="category-wrap"><button id="category-button" class="category-button" type="button" aria-expanded="false">请选择问题类型 <span>⌄</span></button><div class="category-menu" id="category-menu" hidden><button type="button">命盘分析与结果</button><button type="button">付款与订单问题</button><button type="button">账号与个人资料</button><button type="button">其他服务问题</button></div></div>
