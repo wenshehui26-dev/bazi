@@ -38,7 +38,7 @@
   animation: fab-float 3.6s ease-in-out infinite, fab-glow 2.6s ease-in-out infinite alternate;
 }
 .fab-fortune:hover { transform: none; filter: brightness(1.06); }
-.fab-fortune svg { width: 38px; height: 28px; flex: none; overflow: visible; filter: drop-shadow(0 2px 2px #5a1f0a66); }
+.fab-fortune svg { width: 46px; height: 26px; flex: none; overflow: visible; filter: drop-shadow(0 2px 2px #5a1f0a66); }
 .fab-label { display: inline-block; max-width: 6em; overflow: hidden; white-space: nowrap; transition: max-width .28s ease, opacity .2s ease; }
 .fab-wrap.is-compact .fab-label { max-width: 0; opacity: 0; }
 .fab-wrap.is-compact .fab-fortune { padding-right: 10px; gap: 0; }
@@ -63,6 +63,12 @@
 /* ---------- 4. 轮播计数 ---------- */
 .hero-dots span b.cur { color: #ffffffcc; font-weight: 600; }
 .hero-dots i { transition: width .25s ease, background-color .25s ease; }
+
+/* ---------- 4b. 短页面：页脚贴底；点击后的标签不留焦点环；分类标题留出呼吸 ---------- */
+.app-shell { display: flex; flex-direction: column; padding-bottom: 0; }
+.app-shell > .home-main { flex: 1 0 auto; }
+.topic-nav a:focus:not(:focus-visible) { outline: none; }
+.cat-head { margin-top: 12px; }
 
 /* ---------- 5. 示例标签（评价区） ---------- */
 .sample-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid #ffffff3d; border-radius: 999px; color: #ffffffa6; font: 600 11px/1.6 sans-serif; vertical-align: middle; }

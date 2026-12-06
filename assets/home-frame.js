@@ -102,11 +102,11 @@
   const fab = $('.fab-fortune');
   const fabWrap = $('.fab-wrap');
   if (fab) {
-    const cup = (rot, tx, ty, flat) => `<g transform="translate(${tx} ${ty}) rotate(${rot})"><path d="M-17 7C-11 -9 11 -9 17 7C9 1 -9 1 -17 7Z" fill="url(#${flat ? 'fcFlat' : 'fcRound'})" stroke="#9a3a22" stroke-width="1.2" stroke-linejoin="round"/></g>`;
-    fab.innerHTML = '<svg viewBox="0 0 44 32" aria-hidden="true"><defs>'
+    const cup = (rot, tx, ty, flat) => `<g transform="translate(${tx} ${ty}) rotate(${rot}) scale(.75)"><path d="M-17 7C-11 -9 11 -9 17 7C9 1 -9 1 -17 7Z" fill="url(#${flat ? 'fcFlat' : 'fcRound'})" stroke="#9a3a22" stroke-width="1.4" stroke-linejoin="round"/></g>`;
+    fab.innerHTML = '<svg viewBox="0 0 54 30" aria-hidden="true"><defs>'
       + '<linearGradient id="fcFlat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d7a"/><stop offset="1" stop-color="#d9543a"/></linearGradient>'
       + '<radialGradient id="fcRound" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="#ffd9c4"/><stop offset=".4" stop-color="#f2805c"/><stop offset="1" stop-color="#bf3f27"/></radialGradient></defs>'
-      + cup(-16, 14, 14, true) + cup(168, 30, 17, false) + '</svg><span class="fab-label">今日运势</span>';
+      + cup(-14, 14, 15, true) + cup(166, 40, 14, false) + '</svg><span class="fab-label">今日运势</span>';
   }
 
   /* ===== 4. 底栏 + 气泡：往下滚收起，往上滚或回到顶部展开 ===== */
