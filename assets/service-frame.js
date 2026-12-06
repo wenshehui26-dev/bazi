@@ -20,6 +20,17 @@
     '五行合盘': 'match', '关系与缘分': 'heart', '年度运势指南': 'year'
   };
   const SOLO_GET = ['你的四柱八字与日主', '格局、空亡与日柱十二运', '起运与大运走向'];
+  // 每个服务在命盘基础之外追加的专项（与 result-modules.js 一一对应）
+  const EXTRA = {
+    bazi:    { get: '十神分布：哪一类力量多、哪一类少', basis: '天干与地支藏干里各类十神的个数' },
+    career:  { get: '事业倾向、命盘格局、当前十年的节奏', basis: '十神分布、命盘格局、当前十年大运的十神' },
+    year:    { get: '今年（年底时含明年）的流年提示', basis: '流年天干对日主的十神，流年地支与日支、生肖的合冲害' },
+    heart:   { get: '配偶宫、配偶星、日支关系与桃花', basis: '日支的十神、配偶星个数、日支与其他地支的合冲害、桃花位' },
+    timing:  { get: '桃花位与流年缘分信号、下一步大运', basis: '桃花位、流年地支与日支的合、下一步大运' },
+    wealth:  { get: '财星结构、食伤与比劫提醒、大运里的财星', basis: '财星、食伤、比劫的个数，大运天干里的财星' },
+    path:    { get: '八步大运的十年节奏时间线', basis: '八步大运天干对日主的十神' },
+    balance: { get: '五行个数、缺与偏多、小建议', basis: '天干与地支本气的五行个数' }
+  };
   const MATCH_GET = ['两个人的四柱并排对照', '日主五行：比和、相生或相克', '日支的合、冲、害，以及五行互补'];
 
   /* ---------- 构建页面 ---------- */
@@ -54,10 +65,10 @@
     $('.svc-fit').innerHTML = '';
     s.fit.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('.svc-fit').appendChild(li); });
     const get = $('.svc-get ul'); get.innerHTML = '';
-    (s.mode === 'match' ? MATCH_GET : SOLO_GET).forEach(t => { const li = document.createElement('li'); li.textContent = t; get.appendChild(li); });
+    (s.mode === 'match' ? MATCH_GET : SOLO_GET.concat(EXTRA[key] ? [EXTRA[key].get] : [])).forEach(t => { const li = document.createElement('li'); li.textContent = t; get.appendChild(li); });
     $('.svc-note').textContent = s.mode === 'match'
       ? '两个人各填一次出生资料，对照结果由固定规则计算，不调用 AI。'
-      : `「${s.title}」的专项解读还在准备中，现在先为你排出命盘基础。`;
+      : EXTRA[key] ? `依据：${EXTRA[key].basis}。由固定规则推出，不调用 AI，仅供自我探索参考。` : '';
     cta.textContent = s.cta || '开始分析';
     if (s.mode === 'match') cta.dataset.birthMode = 'match'; else delete cta.dataset.birthMode;
     $('.svc-body').scrollTop = 0;
