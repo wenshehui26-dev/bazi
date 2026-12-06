@@ -150,10 +150,12 @@ if (birthForm) birthForm.addEventListener('submit', async event => {
     if (j.errcode !== 0) throw new Error(j.errmsg || 'bad_response');
     data = j.data;
   } catch (e) {
-    result.innerHTML = '<p>排盘服务暂时无法连接，请稍后再试。</p>';
+    result.innerHTML = '<p>' + escHtml(window.ChartFix ? ChartFix.errText(e) : '排盘服务暂时无法连接，请稍后再试。') + '</p>';
     return;
   }
   const bi = data.bazi_info;
+  const geju = (window.ChartFix && ChartFix.geju(bi.daymaster, bi.bazi[1])) || data.base_info.zhengge;
+  const nodeText = window.ChartFix ? ChartFix.nodeText(data.term_info, y, m, d, hourUnknown ? '' : timeKey, hourUnknown) : '';
   const ELEMENT_OF_STEM = { '甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '土', '己': '土', '庚': '金', '辛': '金', '壬': '水', '癸': '水' };
   const HOST_LINE_BY_ELEMENT = {
     '木': '你的日主属木，像一棵安静生长的树——看着不急不躗，底下的根其实扎得很深。',
@@ -171,7 +173,7 @@ if (birthForm) birthForm.addEventListener('submit', async event => {
   const dayun = showDayun
     ? `<p><strong>起运：</strong>${escHtml(data.base_info.qiyun)}</p><p><strong>大运：</strong>${data.dayun_info.big.map((gz, i) => `${Math.floor(data.dayun_info.big_start_age[i])}岁 ${escHtml(gz)}`).join(' · ')}</p>`
     : '<p>未选择性别，大运不显示。</p>';
-  result.innerHTML = `${hostLine ? `<p class="dialog-say host-reaction">${escHtml(hostLine)}</p>` : ''}<span class="eyebrow">易知阁排盘</span><h3>${name ? escHtml(name) + '，' : ''}你的八字</h3><div class="pillars">${pillars}</div><p><strong>日主：</strong>${escHtml(bi.daymaster)}（${escHtml(bi.na_yin[2])}）　<strong>格局：</strong>${escHtml(data.base_info.zhengge)}</p><p><strong>空亡：</strong>${escHtml(bi.kw)}　<strong>日柱十二运：</strong>${escHtml(bi.day_cs[2])}</p>${dayun}<small class="result-disclaimer">排盘由易知阁计算，仅供自我探索参考，不构成专业建议。</small>`;
+  result.innerHTML = `${hostLine ? `<p class="dialog-say host-reaction">${escHtml(hostLine)}</p>` : ''}<span class="eyebrow">易知阁排盘</span><h3>${name ? escHtml(name) + '，' : ''}你的八字</h3><div class="pillars">${pillars}</div><p><strong>日主：</strong>${escHtml(bi.daymaster)}（${escHtml(bi.na_yin[2])}）　<strong>格局：</strong>${escHtml(geju)}</p><p><strong>空亡：</strong>${escHtml(bi.kw)}　<strong>日柱十二运：</strong>${escHtml(bi.day_cs[2])}</p>${dayun}${nodeText ? `<p class="chart-note">${escHtml(nodeText)}</p>` : ''}<small class="result-disclaimer">排盘由易知阁计算，仅供自我探索参考，不构成专业建议。</small>`;
   const submitBtn = birthForm.querySelector('button[type="submit"], .full-width');
   if (submitBtn) {
     const originalText = submitBtn.textContent;

@@ -203,7 +203,7 @@
     });
     const j = await r.json();
     if (j.errcode !== 0) throw new Error(j.errmsg || 'bad_response');
-    return { bi: j.data.bazi_info, hourUnknown };
+    return { bi: j.data.bazi_info, hourUnknown, term: j.data.term_info, y, m, d, timeKey };
   };
   const countEls = c => {
     const n = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
@@ -244,6 +244,11 @@
     out.notes.push(['五行', parts.length ? parts.join('；') + '。' : '两人的五行分布里，没有哪一边的缺口正好被对方补上，互补不算明显。']);
     if (A.hourUnknown || B.hourUnknown) out.notes.push(['说明', '有一方时辰未定，时柱没有计入五行统计，结果更保守一些。']);
 
+    [[A, nA], [B, nB]].forEach(([c, n]) => {
+      const t = window.ChartFix ? ChartFix.nodeText(c.term, c.y, c.m, c.d, c.hourUnknown ? '' : c.timeKey, c.hourUnknown) : '';
+      if (t) out.notes.push(['节气', n + '：' + t]);
+    });
+
     out.host = brKind === 'he' ? '你们的日支是相合的呢……坐在一起很自然。'
       : brKind === 'chong' ? '嗯……你们之间有点火花哦，不过不一定是坏事。'
       : brKind === 'hai' ? '有一点小别扭的地方，不过说开了就好。'
@@ -273,7 +278,7 @@
     try {
       [A, B] = await Promise.all([fetchChart(data.a), fetchChart(data.b)]);
     } catch (err) {
-      result.innerHTML = '<p>排盘服务暂时无法连接，请稍后再试。</p><div class="vm-actions"><button type="button" class="vm-btn primary" data-vm-act="again">重新填写</button></div>';
+      result.innerHTML = '<p>' + esc(window.ChartFix ? ChartFix.errText(err) : '排盘服务暂时无法连接，请稍后再试。') + '</p><div class="vm-actions"><button type="button" class="vm-btn primary" data-vm-act="again">重新填写</button></div>';
       return;
     }
     const r = analyze(A, B, nA, nB);

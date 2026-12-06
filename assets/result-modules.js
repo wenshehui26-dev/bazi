@@ -72,7 +72,8 @@
     GROUPS.forEach(g => { byGroup[g] = 0; });
     const add = g => { if (!GOD_GROUP[g]) return; byGod[g] = (byGod[g] || 0) + 1; byGroup[GOD_GROUP[g]] += 1; };
     bi.tg_cg_god.forEach((g, i) => { if (use(i)) add(g); });
-    bi.dz_cg_god.forEach((s, i) => { if (use(i)) String(s).split('|').forEach(add); });
+    const hg = (i, gz) => (window.ChartFix ? ChartFix.hidGods(day, gz[1]) : String(bi.dz_cg_god[i]).split('|'));   // 藏干十神：按通行表自己算（接口把「子」藏干写成壬）
+    bz.forEach((gz, i) => { if (use(i)) hg(i, gz).forEach(add); });
     const el = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
     bz.forEach((gz, i) => {
       if (!use(i)) return;
@@ -86,9 +87,9 @@
       dayun = dy.big.map((gz, i) => ({ gz, year: dy.big_start_year[i], age: Math.floor(dy.big_start_age[i]), god: godOf(day, gz[0]) }));
       dayun.forEach((r, i) => { if (r.year <= ctx.nowYear) cur = i; });
     }
-    return { bz, day, zhengge: data.base_info.zhengge, byGod, byGroup, el, dayun, cur, ctx,
+    return { bz, day, zhengge: (window.ChartFix && ChartFix.geju(day, bz[1])) || data.base_info.zhengge, byGod, byGroup, el, dayun, cur, ctx,
       dayBr: bz[2][1], yearBr: bz[0][1], monthBr: bz[1][1], hourBr: use(3) ? bz[3][1] : null,
-      spouseGod: String(bi.dz_cg_god[2]).split('|')[0] };
+      spouseGod: hg(2, bz[2])[0] };
   }
   const topOf = (obj, keys) => { const mx = Math.max(...keys.map(k => obj[k])); return { mx, keys: mx > 0 ? keys.filter(k => obj[k] === mx) : [] }; };
   const bars = (obj, keys) => {
@@ -116,7 +117,7 @@
       const t = topOf(p.byGroup, GROUPS);
       return [{ rows: [
         ['倾向', t.keys.length ? t.keys.map(g => `${g}：${GROUP_CAREER[g]}`).join(' ') : '各类十神都很少，方向更看后天的选择。'],
-        ['格局', `命盘格局为「${p.zhengge}」。传统上用它描述行事风格，这里只作参考。`],
+        ['格局', `命盘格局为「${p.zhengge}」（按月令${p.monthBr}的本气取格，是简化的通行取法，不同流派会有出入）。传统上用它描述行事风格，这里只作参考。`],
         dayunLine(p)
       ], html: bars(p.byGroup, GROUPS) }];
     } },
@@ -221,7 +222,7 @@
     svc.classList.add('is-lead');
     // h3 与专项之间的内容（四柱、日主、格局、空亡、起运、大运）整体收进折叠区
     const base = [];
-    for (let n = h3.nextElementSibling; n && n !== svc; n = n.nextElementSibling) base.push(n);
+    for (let n = h3.nextElementSibling; n && n !== svc; n = n.nextElementSibling) { if (n.classList.contains('chart-note')) continue; base.push(n); }   // 节气交接提示留在折叠区外
     const det = document.createElement('details');
     det.className = 'chart-base';
     const sum = document.createElement('summary');
@@ -229,6 +230,7 @@
     det.appendChild(sum);
     base.forEach(n => det.appendChild(n));
     svc.after(det);
+    const note = result.querySelector(':scope > .chart-note'); if (note) det.after(note);
   }
 
   const API_RE = /api\.yizhige\.top\/yuanfenju/;
