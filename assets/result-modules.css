@@ -1,6 +1,16 @@
 /* 各服务专项结果的样式（接在排盘结果后面） */
 .svc-result { margin-top: 14px; padding-top: 14px; border-top: 1px solid #ffd2303b; }
 .svc-result .eyebrow { display: block; margin-bottom: 8px; color: var(--gold, #ffd230); font-weight: 700; letter-spacing: .1em; }
+
+/* 专项在前（主），命盘基础收进折叠区 */
+.svc-result.is-lead { margin-top: 6px; padding-top: 0; border-top: 0; }
+details.chart-base { margin: 14px 0 6px; border: 1px solid #ffffff1f; border-radius: 12px; background: #ffffff08; }
+details.chart-base > summary { padding: 11px 14px; color: #ffffffcc; font-size: 13px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.chart-base > summary::-webkit-details-marker { display: none; }
+details.chart-base > summary::after { content: "›"; color: var(--gold, #ffd230); font-size: 18px; transition: transform .2s ease; }
+details.chart-base[open] > summary::after { transform: rotate(90deg); }
+details.chart-base > :not(summary) { margin-left: 14px; margin-right: 14px; }
+details.chart-base > :last-child { margin-bottom: 14px; }
 .svc-result h4 { margin: 12px 0 6px; font: 700 14px/1.4 "Noto Serif TC", serif; color: #ffffffe6; }
 .sr-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
 .sr-list li { display: grid; grid-template-columns: 4.6em 1fr; gap: 10px; font-size: 12.5px; line-height: 1.7; color: #ffffffd0; }

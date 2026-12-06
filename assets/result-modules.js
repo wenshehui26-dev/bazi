@@ -206,6 +206,31 @@
   }
 
   /* ---------- 接入：记下排盘接口的返回，结果出现后追加专项 ---------- */
+  /* ---------- 把结果改成"以该服务为主"：专项放最前，命盘基础收进折叠区 ---------- */
+  function lead(result, key) {
+    const mod = MODULES[key];
+    if (!mod || key === 'bazi') return;                 // 八字命盘解读本身就是四柱，保持原样
+    const svc = result.querySelector('.svc-result');
+    const h3 = result.querySelector('h3');
+    if (!svc || !h3 || result.querySelector('details.chart-base')) return;
+    const eyebrow = result.querySelector(':scope > .eyebrow');
+    const m = /^(.+?)，你的八字$/.exec(h3.textContent);
+    h3.textContent = (m ? m[1] + '，' : '') + '你的' + mod.name;
+    if (eyebrow) eyebrow.textContent = '易知阁 · ' + mod.name;
+    const own = svc.querySelector(':scope > .eyebrow'); if (own) own.remove();   // 标题已经写了服务名，不重复
+    svc.classList.add('is-lead');
+    // h3 与专项之间的内容（四柱、日主、格局、空亡、起运、大运）整体收进折叠区
+    const base = [];
+    for (let n = h3.nextElementSibling; n && n !== svc; n = n.nextElementSibling) base.push(n);
+    const det = document.createElement('details');
+    det.className = 'chart-base';
+    const sum = document.createElement('summary');
+    sum.textContent = '查看命盘基础（四柱、日主、大运）';
+    det.appendChild(sum);
+    base.forEach(n => det.appendChild(n));
+    svc.after(det);
+  }
+
   const API_RE = /api\.yizhige\.top\/yuanfenju/;
   const _fetch = window.fetch;
   window.fetch = function (input, init) {
@@ -239,6 +264,7 @@
         if (!html) return;
         const tail = result.querySelector('.result-disclaimer');
         if (tail) tail.insertAdjacentHTML('beforebegin', html); else result.insertAdjacentHTML('beforeend', html);
+        try { lead(result, key); } catch (e) { console.warn('[result-modules] lead', e); }
       });
     }).observe(result, { childList: true, subtree: true });
   }
