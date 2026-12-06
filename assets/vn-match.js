@@ -245,7 +245,7 @@
     if (A.hourUnknown || B.hourUnknown) out.notes.push(['说明', '有一方时辰未定，时柱没有计入五行统计，结果更保守一些。']);
 
     [[A, nA], [B, nB]].forEach(([c, n]) => {
-      const t = window.ChartFix ? ChartFix.nodeText(c.term, c.y, c.m, c.d, c.hourUnknown ? '' : c.timeKey, c.hourUnknown) : '';
+      const t = window.ChartFix ? ChartFix.nodeText(c.term, c.y, c.m, c.d, c.hourUnknown ? '' : c.timeKey, c.hourUnknown, c.bi.bazi) : '';
       if (t) out.notes.push(['节气', n + '：' + t]);
     });
 

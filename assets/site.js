@@ -155,7 +155,7 @@ if (birthForm) birthForm.addEventListener('submit', async event => {
   }
   const bi = data.bazi_info;
   const geju = (window.ChartFix && ChartFix.geju(bi.daymaster, bi.bazi[1])) || data.base_info.zhengge;
-  const nodeText = window.ChartFix ? ChartFix.nodeText(data.term_info, y, m, d, hourUnknown ? '' : timeKey, hourUnknown) : '';
+  const nodeText = window.ChartFix ? ChartFix.nodeText(data.term_info, y, m, d, hourUnknown ? '' : timeKey, hourUnknown, bi.bazi) : '';
   const ELEMENT_OF_STEM = { '甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '土', '己': '土', '庚': '金', '辛': '金', '壬': '水', '癸': '水' };
   const HOST_LINE_BY_ELEMENT = {
     '木': '你的日主属木，像一棵安静生长的树——看着不急不躗，底下的根其实扎得很深。',
