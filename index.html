@@ -27,7 +27,7 @@
   <script src="./assets/result-modules.js?v=r2" defer></script>
   <script src="./assets/vn-enhance.js?v=m4" defer></script>
   <script src="./assets/vn-clips.js?v=m4" defer></script>
-  <script src="./assets/vn-match.js?v=m5" defer></script>
+  <script src="./assets/vn-match.js?v=m6" defer></script>
   <script src="./assets/home-frame.js?v=h2" defer></script>
   <script src="./assets/search-frame.js?v=q1" defer></script>
   <script src="./assets/session-reset.js?v=x2" defer></script>
@@ -130,7 +130,7 @@
         <button class="vn-next vn-intro-next" type="button" data-intro-next aria-label="继续">→</button>
       </div>
       <div class="vn-progress" id="vn-progress" aria-hidden="true" hidden><i data-dot></i><i data-dot></i><i data-dot></i><i data-dot></i></div>
-      <form id="birth-form" class="guided-form" hidden>
+      <form id="birth-form" class="guided-form" autocomplete="off" hidden>
         <div class="dialog-step" data-step="0">
           <p class="dialog-say vn-say">你身上的气场跟一般人不太一样……要不要让我看看，你的命盘里藏着什么？</p>
           <div class="vn-input"><input name="birthDate" type="date" required max="2026-12-31"></div>
@@ -148,7 +148,7 @@
         </div>
         <div class="dialog-step" data-step="3" hidden>
           <p class="dialog-say vn-say">最后一步了。我该怎么称呼你？</p>
-          <div class="vn-input"><input name="displayName" type="text" placeholder="如何称呼你？" maxlength="20"></div>
+          <div class="vn-input"><input name="displayName" type="text" autocomplete="off" placeholder="如何称呼你？" maxlength="20"></div>
           <button class="vn-next" type="submit" aria-label="查看我的命盘">→</button>
         </div>
       </form>

@@ -65,7 +65,7 @@
 
   /* ---------- 构建两人填表（对话式，沿用弹窗里的样式） ---------- */
   const form = document.createElement('form');
-  form.id = 'match-form'; form.className = 'guided-form'; form.noValidate = true;
+  form.id = 'match-form'; form.className = 'guided-form'; form.noValidate = true; form.autocomplete = 'off';
   const progress = document.createElement('div');
   progress.id = 'match-progress'; progress.className = 'vn-progress vm-progress'; progress.setAttribute('aria-hidden', 'true');
   const result = document.createElement('div');
@@ -107,7 +107,7 @@
     if (s.t === 'date' || s.t === 'name') {
       const wrap = document.createElement('div'); wrap.className = 'vn-input';
       const inp = document.createElement('input');
-      inp.name = s.w + '_' + s.k;
+      inp.name = s.w + '_' + s.k; inp.autocomplete = 'off';
       if (s.t === 'date') { inp.type = 'date'; inp.required = true; inp.max = today; }
       else { inp.type = 'text'; inp.maxLength = 20; inp.placeholder = s.ph || ''; }
       wrap.appendChild(inp); st.appendChild(wrap);
