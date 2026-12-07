@@ -425,6 +425,20 @@ function getUserId(){
   if (!u) { u = 'u_' + Math.random().toString(36).slice(2) + Date.now().toString(36); lsSet('yzg_uid', u); }
   return u;
 }
+// 邀请链接里放服务器生成的邀请码，不再放真实用户 ID（用户 ID 能查余额、扣深批次数，不能公开）
+let _refCode = '';
+async function refreshShareUrl(){
+  const el = $('shareUrl'); if (!el) return;
+  if (!_refCode) {
+    try {
+      const r = await fetch(API + '/ref-code', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({userId:getUserId()})});
+      const d = await r.json();
+      if (d && typeof d.code === 'string') _refCode = d.code;
+    } catch(_) {}
+  }
+  el.value = _refCode ? (location.origin + location.pathname + '?ref=' + _refCode) : '';
+  el.placeholder = _refCode ? '' : '邀请链接暂时无法生成，请稍后再试';
+}
 function showErr(panel, msg){
   const e = $('err-' + panel); e.textContent = msg; e.style.display = 'block';
   clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 8000);
@@ -718,7 +732,7 @@ function renderBazi(name, pd, r){
   }).join('');
   $('lockedPreview').textContent = r.locked_preview || '此命格隐藏着重要信号，解锁查看完整深批…';
   $('bz-advice').textContent = '“' + (r.advice || '命由己造，相由心生') + '”';
-  $('shareUrl').value = location.origin + location.pathname + '?ref=' + getUserId();
+  refreshShareUrl();
   $('res-bazi').style.display = 'block';
   $('res-bazi').scrollIntoView({behavior:'smooth', block:'start'});
   fetch(API + '/user-info?userId=' + getUserId()).then(x => x.json()).then(d => {
@@ -746,7 +760,7 @@ function renderHepan(nameA, nameB, pdA, pdB, r, c){
     `<div class="card"><div class="lbl">${title}</div><div class="sec-b">${esc(r[k] || '—')}</div></div>`).join('');
   $('paywall').style.display = 'none'; // 合盘深批暂未开发，先不放解锁入口
   $('bz-advice').textContent = '“' + (r.advice || '相由心生，缘由己定') + '”';
-  $('shareUrl').value = location.origin + location.pathname + '?ref=' + getUserId();
+  refreshShareUrl();
   $('res-bazi').style.display = 'block';
   $('res-bazi').scrollIntoView({behavior:'smooth', block:'start'});
 }

@@ -807,6 +807,22 @@ function getUserId() {
   return uid;
 }
 
+// 邀请链接里放服务器生成的邀请码，不再放真实用户 ID（用户 ID 能查余额、扣深批次数，不能公开）
+let _refCode = '';
+async function refreshShareUrl() {
+  const shareInput = document.getElementById('shareUrl');
+  if (!shareInput) return;
+  if (!_refCode) {
+    try {
+      const r = await fetch('https://api.yizhige.top/ref-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: getUserId() }) });
+      const d = await r.json();
+      if (d && typeof d.code === 'string') _refCode = d.code;
+    } catch (_) {}
+  }
+  shareInput.value = _refCode ? (location.origin + location.pathname + '?ref=' + _refCode) : '';
+  shareInput.placeholder = _refCode ? '' : '邀请链接暂时无法生成，请稍后再试';
+}
+
 async function triggerReferral(userId) {
   const refUserId = localStorage.getItem('yzg_ref');
   if (!refUserId || refUserId === userId) return;
@@ -1081,9 +1097,7 @@ function renderResult(name, pd, r) {
   document.getElementById('resultBlock').scrollIntoView({ behavior:'smooth', block:'start' });
 
   // 填入分享链接
-  const shareUrl = location.origin + location.pathname + '?ref=' + getUserId();
-  const shareInput = document.getElementById('shareUrl');
-  if (shareInput) shareInput.value = shareUrl;
+  refreshShareUrl();
 
   // 查积分并显示
   fetch('https://api.yizhige.top/user-info?userId=' + getUserId())
