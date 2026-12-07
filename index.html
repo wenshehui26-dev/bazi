@@ -30,7 +30,7 @@
   <script src="./assets/vn-enhance.js?v=m4" defer></script>
   <script src="./assets/vn-clips.js?v=m4" defer></script>
   <script src="./assets/vn-match.js?v=m8" defer></script>
-  <script src="./assets/home-frame.js?v=h2" defer></script>
+  <script src="./assets/home-frame.js?v=h3" defer></script>
   <script src="./assets/search-frame.js?v=q1" defer></script>
   <script src="./assets/session-reset.js?v=x2" defer></script>
 </head>
@@ -84,7 +84,6 @@
           <details><summary>命盘结果可以作为重大决定依据吗？<span>＋</span></summary><p>命理解读仅供自我探索与娱乐参考，请勿取代专业医疗、法律、财务意见或个人判断。</p></details>
           <details><summary>我的出生资料会被保存吗？<span>＋</span></summary><p>出生资料会发送至排盘接口计算，接口只做计算、不存入数据库。页面本身不保存任何个人资料。</p></details>
         </div>
-        <button class="outline-button" type="button" data-open-chat>还有问题？联系客服中心 <span>→</span></button>
       </section>
     </main>
 
@@ -93,23 +92,22 @@
       <p>以传统智慧为灵感，陪你整理人生的线索。</p>
       <div class="footer-links"><a href="./jiaobei-tw/">掷筊问心</a><a href="./terms-tw/">使用条款</a><a href="./privacy-tw/">隐私权政策</a></div>
       <p class="footer-note">命理解读仅供娱乐与自我探索参考，并非专业建议。</p>
-      <small>© 2026 易知阁体验版</small>
+      <small>© 2026 易知阁</small>
     </footer>
 
     <div class="fab-wrap"><a class="fab-fortune" href="./jiaobei-tw/" aria-label="今日运势"><span class="fab-ico" aria-hidden="true">✦</span><span>今日运势</span></a></div>
 
     <nav class="bottom-nav" aria-label="主要功能">
       <a class="bottom-item selected" href="./" aria-current="page"><span class="nav-icon">⌂</span><span>首页</span></a>
-      <button class="bottom-item" type="button" data-open-chat><span class="nav-icon">✧</span><span>提问</span></button>
+      <a class="bottom-item" href="#faq"><span class="nav-icon">✧</span><span>常见问题</span></a>
       <button class="bottom-item" type="button" data-open-search><span class="nav-icon">⌕</span><span>搜寻</span></button>
-      <a class="bottom-item" href="./api/auth/line/login/"><span class="nav-icon">◉</span><span>我的</span></a>
     </nav>
   </div>
 
   <div class="promo-overlay open" id="promo-overlay" aria-hidden="false">
     <section class="promo-dialog" role="dialog" aria-modal="true" aria-labelledby="promo-title">
       <div class="promo-art" aria-hidden="true"><span class="promo-orbit"></span><span class="promo-spark">✦</span><span class="promo-seal">初</span><div><small>初次探索小礼</small><strong id="promo-title">为初次探索<br>留一份小小礼遇</strong><i>从认识自己的第一步开始</i></div></div>
-      <a class="promo-cta" href="./api/auth/line/login/">看看体验礼遇 <span>→</span></a>
+      <button class="promo-cta" type="button" data-dismiss-promo data-open-birth style="width:100%;border:0;cursor:pointer;font-family:inherit">开始免费八字分析 <span>→</span></button>
       <div class="promo-actions"><button type="button" data-dismiss-promo>今天先不看</button><button type="button" data-dismiss-promo>关闭</button></div>
     </section>
   </div>

@@ -23,7 +23,7 @@
     ['#matching',     'home general match'],
     ['.reviews-section', 'home'],
     ['#wealth',       'home wealth'],
-    ['#faq',          'home general']
+    ['#faq',          'home general love wealth match redo family']
   ].map(([sel, cats]) => ({ el: $(sel), cats: cats.split(' ') })).filter(s => s.el);
 
   const nav = $('.topic-nav');
