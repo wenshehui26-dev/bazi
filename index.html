@@ -807,6 +807,46 @@ function getUserId() {
   return uid;
 }
 
+// ── 用户令牌：证明"这个浏览器就是这个用户 ID 的主人" ──
+// 令牌是浏览器自己生成的随机串，只存在本机；请求余额、扣次数、下单这类接口时放在 x-user-token 头里发给服务器，
+// 服务器只保存它的 SHA-256。别人光拿到用户 ID（比如从旧的邀请链接里）没有令牌，就调不了这些接口。
+const _TOKEN_KEY = 'yzg_utk';
+function getUserToken(){
+  let t = null;
+  try { t = localStorage.getItem(_TOKEN_KEY); } catch(_) {}
+  if (!t || !/^[A-Za-z0-9_-]{16,128}$/.test(t)) {
+    let r = '';
+    try { const a = new Uint8Array(24); crypto.getRandomValues(a); for (let i = 0; i < a.length; i++) r += ('0' + a[i].toString(16)).slice(-2); } catch(_) {}
+    if (!r) { for (let i = 0; i < 48; i++) r += Math.floor(Math.random() * 16).toString(16); }
+    t = 'tk_' + r;
+    try { localStorage.setItem(_TOKEN_KEY, t); } catch(_) {}
+  }
+  return t;
+}
+(function(){
+  const HOST = 'https://api.yizhige.top';
+  const GUARDED = {'/user-info':1,'/check-usage':1,'/use-shouxiang':1,'/use-bazi':1,'/use-bazi-deep':1,'/qimen':1,'/create-order':1,'/complete-bazi':1,'/auth-bind':1};
+  const orig = window.fetch;
+  if (!orig || window.__yzgFetchWrapped) return;
+  window.__yzgFetchWrapped = true;
+  window.fetch = function(input, init){
+    try {
+      if (typeof input === 'string' && input.indexOf(HOST + '/') === 0) {
+        const path = '/' + input.slice(HOST.length + 1).split(/[?#]/)[0];
+        if (GUARDED[path] === 1) {
+          init = Object.assign({}, init || {});
+          const h = init.headers;
+          if (typeof Headers !== 'undefined' && h instanceof Headers) { const n = new Headers(h); n.set('x-user-token', getUserToken()); init.headers = n; }
+          else { init.headers = Object.assign({}, h || {}, {'x-user-token': getUserToken()}); }
+        }
+      }
+    } catch(_) {}
+    return orig.call(this, input, init);
+  };
+  // 页面一打开就尽早把令牌和用户 ID 绑在一起；失败无所谓，之后第一次调用相关接口时还会再绑
+  try { orig.call(window, HOST + '/auth-bind', {method:'POST', headers:{'Content-Type':'application/json','x-user-token':getUserToken()}, body: JSON.stringify({userId: getUserId()})}).catch(function(){}); } catch(_) {}
+})();
+
 // 邀请链接里放服务器生成的邀请码，不再放真实用户 ID（用户 ID 能查余额、扣深批次数，不能公开）
 let _refCode = '';
 async function refreshShareUrl() {
